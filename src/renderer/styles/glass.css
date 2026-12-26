@@ -74,9 +74,8 @@ body:has(.screen) {
     display: grid;
     place-items: center;
     padding: 24px;
-    /* what is behind stays visible, out of focus */
+    /* only dims: the dialog itself blurs what is under it */
     background: rgb(0 0 0 / 22%);
-    backdrop-filter: blur(10px);
 }
 
 .screen .dialog {
@@ -84,8 +83,9 @@ body:has(.screen) {
     box-sizing: border-box;
     padding: 18px;
     text-align: center;
-    /* translucent, still solid enough to read over the list */
-    background: color-mix(in srgb, Canvas 72%, transparent);
+    /* frosted glass, tinted enough to keep the text readable */
+    background: color-mix(in srgb, Canvas 20%, rgb(127 127 127 / 14%));
+    backdrop-filter: blur(9px) saturate(180%);
 }
 
 .dialog h2 {
