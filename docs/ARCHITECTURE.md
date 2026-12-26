@@ -59,4 +59,4 @@ renderer → preload → ipc.ts → services → nuvem da TCL → ar-condicionad
 - O que precisa funcionar com o painel fechado fica em `main/`.
 - Cada interface fica no seu próprio arquivo, com o mesmo nome dela (`LoginInput.ts`).
 - Todo service fica em `main/services/` com o nome `assunto.service.ts`.
-- Todo service é uma classe (`AuthService`), com a classe e cada método documentados em JSDoc (`/** ... */`).
+- Todo service é uma classe (`AuthService`), com a classe e cada método documentados em JSDoc (`/** ... */`), em inglês.

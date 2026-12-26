@@ -1,24 +1,24 @@
-// Protocolo não oficial, baseado em github.com/nemesa/ha-tcl-home-unofficial-integration
+// Unofficial protocol, based on github.com/nemesa/ha-tcl-home-unofficial-integration
 import { createHash } from 'node:crypto';
 import { LOGIN_URL } from '../../shared/constants/tcl';
 import type { LoginInput } from '../../shared/interfaces/LoginInput';
 import type { Session } from '../../shared/interfaces/Session';
 
 /**
- * Autenticação na conta TCL Home.
+ * Authentication against a TCL Home account.
  */
 export class AuthService {
     /**
-     * @param fetchFn função usada nas requisições; os testes passam uma falsa
+     * @param fetchFn function used for requests; tests pass a fake one
      */
     constructor(private readonly fetchFn: typeof fetch = fetch) {}
 
     /**
-     * Faz o login na TCL. A senha não é guardada.
+     * Signs in to TCL. The password is not stored.
      *
-     * @param input e-mail e senha da conta TCL Home
-     * @returns a sessão, com usuário e token
-     * @throws Error se não houver rede ou se a TCL recusar o login
+     * @param input e-mail and password of the TCL Home account
+     * @returns the session, with user and token
+     * @throws Error if there is no network or TCL rejects the sign-in
      */
     async login(input: LoginInput): Promise<Session> {
         const response = await this.sendLogin(input);
@@ -38,11 +38,11 @@ export class AuthService {
     }
 
     /**
-     * Envia o pedido de login, identificando-se como o app Android da TCL.
+     * Sends the sign-in request, identifying itself as the TCL Android app.
      *
-     * @param input e-mail e senha da conta TCL Home
-     * @returns a resposta HTTP, ainda sem interpretar
-     * @throws Error se a TCL não puder ser alcançada
+     * @param input e-mail and password of the TCL Home account
+     * @returns the raw HTTP response
+     * @throws Error if TCL cannot be reached
      */
     private async sendLogin(input: LoginInput): Promise<Response> {
         const fetchFn = this.fetchFn;
@@ -54,7 +54,7 @@ export class AuthService {
                     'user-agent': 'Android',
                     th_platform: 'android',
                     th_version: '4.8.1',
-                    // o erro de grafia faz parte do protocolo
+                    // the misspelling is part of the protocol
                     th_appbulid: '830',
                 },
                 body: JSON.stringify({

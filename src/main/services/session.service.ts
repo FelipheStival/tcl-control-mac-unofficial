@@ -4,12 +4,12 @@ import type { Encryptor } from '../../shared/interfaces/Encryptor';
 import type { Session } from '../../shared/interfaces/Session';
 
 /**
- * Guarda a sessão da TCL em um arquivo criptografado.
+ * Stores the TCL session in an encrypted file.
  */
 export class SessionService {
     /**
-     * @param file caminho do arquivo da sessão
-     * @param encryptor quem cifra e decifra; no app, o safeStorage do Electron
+     * @param file path of the session file
+     * @param encryptor encrypts and decrypts; in the app, Electron's safeStorage
      */
     constructor(
         private readonly file: string,
@@ -17,10 +17,10 @@ export class SessionService {
     ) {}
 
     /**
-     * Criptografa e grava a sessão, substituindo a anterior.
+     * Encrypts and writes the session, replacing the previous one.
      *
-     * @param session usuário e token devolvidos pelo login
-     * @throws Error se a criptografia não estiver disponível ou a gravação falhar
+     * @param session user and token returned by the sign-in
+     * @throws Error if encryption is unavailable or writing fails
      */
     async save(session: Session): Promise<void> {
         if (!this.encryptor.isEncryptionAvailable()) {
@@ -32,9 +32,9 @@ export class SessionService {
     }
 
     /**
-     * Lê a sessão salva.
+     * Reads the stored session.
      *
-     * @returns a sessão, ou null se não houver uma que possa ser lida
+     * @returns the session, or null if there is none that can be read
      */
     async load(): Promise<Session | null> {
         try {
@@ -47,7 +47,7 @@ export class SessionService {
     }
 
     /**
-     * Apaga a sessão salva, usado ao sair da conta.
+     * Deletes the stored session, used when signing out.
      */
     async clear(): Promise<void> {
         await rm(this.file, { force: true });
