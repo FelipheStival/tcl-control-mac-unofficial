@@ -1,9 +1,8 @@
 // Protocolo não oficial, baseado em github.com/nemesa/ha-tcl-home-unofficial-integration
 import { createHash } from 'node:crypto';
+import { LOGIN_URL } from '../../shared/constants/tcl';
 import type { LoginInput } from '../../shared/interfaces/LoginInput';
 import type { Session } from '../../shared/interfaces/Session';
-
-const LOGIN_URL = 'https://pa.account.tcl.com/account/login?clientId=54148614';
 
 export async function login(input: LoginInput, fetchFn: typeof fetch = fetch): Promise<Session> {
     let response: Response;
