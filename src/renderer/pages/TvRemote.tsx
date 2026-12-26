@@ -3,8 +3,10 @@ import type { Tv } from '../../shared/interfaces/Tv';
 import type { TvKey } from '../../shared/interfaces/TvKey';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { DirectionPad } from '../components/DirectionPad';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Icon } from '../components/Icon';
+import { KeyButton } from '../components/KeyButton';
 import { Spinner } from '../components/Spinner';
 import { TextField } from '../components/TextField';
 import '../styles/glass.css';
@@ -41,19 +43,18 @@ export function TvRemote({ tv, onBack }: { tv: Tv; onBack: () => void }) {
         setError(result.error ?? '');
     }
 
-    const button = (key: TvKey, label: string, icon: 'volumeDown' | 'mute' | 'volumeUp') => (
-        <Button variant="round" aria-label={label} title={label} onClick={() => press(key)}>
-            <Icon name={icon} />
-        </Button>
-    );
-
     return (
         <main className="screen tv">
             <header>
                 <h1>{tv.name}</h1>
-                <Button variant="round" aria-label="Voltar" title="Voltar" onClick={onBack}>
-                    <Icon name="back" />
-                </Button>
+                <div className="actions">
+                    <Button variant="round" aria-label="Voltar" title="Voltar" onClick={onBack}>
+                        <Icon name="back" />
+                    </Button>
+                    {step === 'ready' && (
+                        <KeyButton tvKey="power" label="Ligar ou desligar a TV" icon="power" onPress={press} />
+                    )}
+                </div>
             </header>
 
             <ErrorMessage>{error}</ErrorMessage>
@@ -69,11 +70,18 @@ export function TvRemote({ tv, onBack }: { tv: Tv; onBack: () => void }) {
                 </form>
             )}
             {step === 'ready' && (
-                <Card className="volume">
-                    {button('volumeDown', 'Diminuir volume', 'volumeDown')}
-                    {button('mute', 'Mudo', 'mute')}
-                    {button('volumeUp', 'Aumentar volume', 'volumeUp')}
-                </Card>
+                <>
+                    <DirectionPad onPress={press} />
+                    <div className="keys">
+                        <KeyButton tvKey="back" label="Voltar na TV" icon="tvBack" onPress={press} />
+                        <KeyButton tvKey="home" label="Início" icon="home" onPress={press} />
+                    </div>
+                    <Card className="volume">
+                        <KeyButton tvKey="volumeDown" label="Diminuir volume" icon="volumeDown" onPress={press} />
+                        <KeyButton tvKey="mute" label="Mudo" icon="mute" onPress={press} />
+                        <KeyButton tvKey="volumeUp" label="Aumentar volume" icon="volumeUp" onPress={press} />
+                    </Card>
+                </>
             )}
         </main>
     );

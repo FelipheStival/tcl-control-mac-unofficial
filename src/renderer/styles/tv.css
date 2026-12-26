@@ -45,8 +45,61 @@
     border-radius: 999px;
 }
 
+.tv .actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* a circle with the arrows around OK */
+.screen.tv .pad {
+    display: grid;
+    grid-template-areas:
+        '. up .'
+        'left ok right'
+        '. down .';
+    place-items: center;
+    gap: 6px;
+    width: 230px;
+    height: 230px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 14px;
+    border-radius: 50%;
+}
+
+.screen.tv .pad .up {
+    grid-area: up;
+}
+
+.screen.tv .pad .left {
+    grid-area: left;
+}
+
+.screen.tv .pad .right {
+    grid-area: right;
+}
+
+.screen.tv .pad .down {
+    grid-area: down;
+}
+
+.screen.tv .pad .ok {
+    grid-area: ok;
+    width: 70px;
+    height: 70px;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.tv .keys {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin: 14px 0;
+}
+
 .tv .volume {
     display: flex;
     justify-content: space-evenly;
-    padding: 18px;
+    padding: 12px;
 }

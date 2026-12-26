@@ -30,6 +30,14 @@ test.each([
     ['Diminuir volume', 'volumeDown'],
     ['Mudo', 'mute'],
     ['Aumentar volume', 'volumeUp'],
+    ['Ligar ou desligar a TV', 'power'],
+    ['Cima', 'up'],
+    ['Baixo', 'down'],
+    ['Esquerda', 'left'],
+    ['Direita', 'right'],
+    ['OK', 'ok'],
+    ['Voltar na TV', 'back'],
+    ['Início', 'home'],
 ])('o botão %s envia a tecla', async (name, key) => {
     const { api } = monta({ ok: true });
 
