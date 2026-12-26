@@ -113,14 +113,14 @@ body:has(.screen) {
     background: var(--color-primary);
 }
 
-/* a screen with a centred warning uses the whole panel height */
-.screen:has(.connection) {
+/* a screen with a centred warning or spinner uses the whole panel height */
+.screen:has(.connection, .spinner) {
     display: flex;
     flex-direction: column;
     min-height: calc(100vh - 24px);
 }
 
-.screen .card:has(.connection) {
+.screen .card:has(.connection, .spinner) {
     flex: 1;
 }
 
