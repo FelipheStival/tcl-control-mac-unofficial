@@ -55,7 +55,7 @@ export function Login({ onSuccess }: { onSuccess: () => void }) {
                 </Button>
             </form>
 
-            <p className="note">App não oficial, sem vínculo com a TCL. Sua senha não é guardada.</p>
+            <footer className="note">App não oficial, sem vínculo com a TCL. Sua senha não é guardada.</footer>
         </main>
     );
 }
