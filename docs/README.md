@@ -2,6 +2,7 @@
 
 | Documento | Do que trata |
 |---|---|
+| [Desenvolvimento](development.md) | Comandos no Mac e no Docker |
 | [Como funciona](how-it-works.md) | Login, AWS IoT, TV e segurança |
 | [Referência de arquitetura](architecture/README.md) | Quem é dono de quê, o desenho geral e as regras que não mudam |
 | [Processo principal](architecture/main-process.md) | `src/main`: pastas, services e onde colocar código novo |

@@ -1,0 +1,26 @@
+# Desenvolvimento
+
+## No Mac (para usar o app)
+
+Precisa de macOS e Node.js 22.12 ou mais novo.
+
+| Comando | Para quê |
+|---|---|
+| `npm install` | Instala as dependências |
+| `npm run dev` | Abre o app na barra de menu |
+| `npm test` | Roda os testes |
+| `npm run typecheck` | Confere os tipos |
+| `npm run build` | Compila para `out/` |
+
+## No Docker (para testar e compilar)
+
+Precisa só do Docker ligado. Não precisa de Node na máquina.
+
+| Comando | Para quê |
+|---|---|
+| `docker build --target check .` | Instala, testa e confere os tipos |
+| `docker build --output out .` | Faz o mesmo, compila e copia o resultado para `out/` |
+
+Quando nada mudou, o Docker reaproveita o resultado anterior. Para rodar tudo de novo, acrescente `--no-cache`.
+
+**O que o Docker não faz:** o container é Linux, então não abre o ícone nem o painel no Mac, não fala com a TV e não gera instalador `.dmg`. Para usar o app, rode no Mac.

@@ -34,9 +34,18 @@ npm run dev
 
 Clique no ícone da barra de menu e entre com a conta do app **TCL Home**. Sua senha não é guardada.
 
+## Testar e compilar com Docker
+
+```bash
+docker build --output out .
+```
+
+Roda os testes, confere os tipos e compila. O Docker **não abre o app**: o container é Linux.
+
 ## Documentação
 
 - [Como funciona](docs/how-it-works.md): login, AWS IoT e TV
+- [Desenvolvimento](docs/development.md): comandos no Mac e no Docker
 - [Arquitetura](docs/architecture/README.md)
 
 ## Créditos
