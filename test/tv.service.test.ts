@@ -147,3 +147,10 @@ test('esquece o certificado quando a TV desfaz o pareamento', async () => {
     await vi.waitFor(() => expect(stored()).toEqual({}));
     expect(() => service.sendKey('ok')).toThrow('Conecte-se à TV');
 });
+
+test('sabe quais TVs já foram pareadas', async () => {
+    const { service } = monta({ saved: { 'Sala TV': certificate } });
+
+    await expect(service.isPaired(tv)).resolves.toBe(true);
+    await expect(service.isPaired({ ...tv, id: 'Outra' })).resolves.toBe(false);
+});

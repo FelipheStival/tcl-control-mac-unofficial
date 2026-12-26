@@ -2,17 +2,21 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { Devices } from '../src/renderer/pages/Devices';
+import { useTvStore } from '../src/renderer/stores/tv.store';
 import { useDeviceStore } from '../src/renderer/stores/device.store';
 import type { DeviceListResult } from '../src/shared/interfaces/DeviceListResult';
 
 beforeEach(() => {
     powered = {};
+    tvs = [];
+    useTvStore.setState(useTvStore.getInitialState());
     useDeviceStore.setState(useDeviceStore.getInitialState());
 });
 afterEach(cleanup);
 
 // which devices answer as on or off; any other one fails to be read
 let powered: Record<string, boolean> = {};
+let tvs: { id: string; name: string; host: string }[] = [];
 
 function monta(...results: DeviceListResult[]) {
     const readDevice = vi.fn(async (id: string) =>
@@ -21,6 +25,7 @@ function monta(...results: DeviceListResult[]) {
     const listDevices = vi.fn<() => Promise<DeviceListResult>>();
     for (const result of results) listDevices.mockResolvedValueOnce(result);
     window.ac = { login: vi.fn(), listDevices, hasSession: vi.fn(), logout: vi.fn(), readDevice, sendDevice: vi.fn() };
+    window.tv = { discover: vi.fn(async () => tvs), open: vi.fn(), confirmCode: vi.fn(), sendKey: vi.fn() };
     const onLogout = vi.fn();
     render(<Devices onLogout={onLogout} />);
     return { listDevices, onLogout, readDevice };
@@ -143,4 +148,13 @@ test('ao voltar para a lista, mostra os aparelhos na hora e atualiza por trás',
 
     expect(screen.getByText('Sala')).toBeTruthy();
     expect(screen.queryByRole('status')).toBeNull();
+});
+
+test('mostra as TVs encontradas na rede e escolhe a clicada', async () => {
+    tvs = [{ id: 'TV Quarto', name: 'TV Quarto', host: '192.168.0.9' }];
+    monta({ ok: true, devices: [] });
+
+    fireEvent.click(await screen.findByRole('button', { name: /TV Quarto/ }));
+
+    expect(useTvStore.getState().selected).toEqual(tvs[0]);
 });

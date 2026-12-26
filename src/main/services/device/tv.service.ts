@@ -61,6 +61,14 @@ export class TvService {
     }
 
     /**
+     * @param tv one of the discovered TVs
+     * @returns whether this Mac already has its certificate
+     */
+    async isPaired(tv: Tv): Promise<boolean> {
+        return (await this.storage.load())?.[tv.id] !== undefined;
+    }
+
+    /**
      * Starts pairing: the TV shows a code, to be passed to confirmCode.
      *
      * @param tv one of the discovered TVs

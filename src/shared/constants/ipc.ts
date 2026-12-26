@@ -9,3 +9,11 @@ export const LOGOUT_CHANNEL = 'auth:logout';
 export const READ_CHANNEL = 'devices:read';
 
 export const SEND_CHANNEL = 'devices:send';
+
+export const TV_DISCOVER_CHANNEL = 'tv:discover';
+
+export const TV_OPEN_CHANNEL = 'tv:open';
+
+export const TV_CONFIRM_CHANNEL = 'tv:confirm';
+
+export const TV_KEY_CHANNEL = 'tv:key';

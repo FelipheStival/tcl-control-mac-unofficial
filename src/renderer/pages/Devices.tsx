@@ -6,8 +6,10 @@ import { DeviceItem } from '../components/DeviceItem';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Icon } from '../components/Icon';
 import { Spinner } from '../components/Spinner';
+import { TvItem } from '../components/TvItem';
 import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { useDeviceStore } from '../stores/device.store';
+import { useTvStore } from '../stores/tv.store';
 import '../styles/glass.css';
 import '../styles/devices.css';
 
@@ -20,6 +22,11 @@ export function Devices({ onLogout }: { onLogout: () => void }) {
         load();
     }, [load]);
     useAutoRefresh(loadPower);
+
+    const { tvs, discover, select: selectTv } = useTvStore();
+    useEffect(() => {
+        discover();
+    }, [discover]);
 
     return (
         <main className="screen devices">
@@ -51,6 +58,9 @@ export function Devices({ onLogout }: { onLogout: () => void }) {
                 <ul>
                     {devices.map((device) => (
                         <DeviceItem key={device.id} device={device} on={power[device.id]} onSelect={select} />
+                    ))}
+                    {tvs.map((tv) => (
+                        <TvItem key={tv.id} tv={tv} onSelect={selectTv} />
                     ))}
                 </ul>
             )}

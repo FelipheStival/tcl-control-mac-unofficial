@@ -1,0 +1,52 @@
+.tv header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.tv h1 {
+    margin: 0 0 0 4px;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.tv form p {
+    margin: 0;
+}
+
+.screen.tv .field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+}
+
+.tv input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+}
+
+.tv input::placeholder {
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.screen.tv form button,
+.screen.tv > button {
+    width: 100%;
+    padding: 10px;
+    border-radius: 999px;
+}
+
+.tv .volume {
+    display: flex;
+    justify-content: space-evenly;
+    padding: 18px;
+}

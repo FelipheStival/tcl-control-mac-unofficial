@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../src/shared/constants/ipc';
+import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL } from '../src/shared/constants/ipc';
 
 const electron = vi.hoisted(() => ({
     contextBridge: { exposeInMainWorld: vi.fn() },
@@ -32,4 +32,22 @@ test('expõe só os pedidos conhecidos em window.ac e os encaminha ao processo p
 
     await api.sendDevice('DEV1', { power: true });
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(SEND_CHANNEL, 'DEV1', { power: true });
+});
+
+test('expõe os pedidos da TV em window.tv', async () => {
+    // run the preload again: the calls made by the first import were cleared
+    vi.resetModules();
+    await import('../src/preload/preload');
+
+    const [, api] = electron.contextBridge.exposeInMainWorld.mock.calls.find(([name]) => name === 'tv')!;
+    const tv = { id: 'a', name: 'a', host: '1.2.3.4' };
+
+    await api.discover();
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_DISCOVER_CHANNEL);
+    await api.open(tv);
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_OPEN_CHANNEL, tv);
+    await api.confirmCode('A1B2C3');
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_CONFIRM_CHANNEL, 'A1B2C3');
+    await api.sendKey('mute');
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_KEY_CHANNEL, 'mute');
 });
