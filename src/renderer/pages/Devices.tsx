@@ -4,6 +4,7 @@ import { Card } from '../components/Card';
 import { DeviceItem } from '../components/DeviceItem';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Icon } from '../components/Icon';
+import { Spinner } from '../components/Spinner';
 import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { useDeviceStore } from '../stores/device.store';
 import '../styles/glass.css';
@@ -30,9 +31,7 @@ export function Devices({ onLogout }: { onLogout: () => void }) {
             </header>
 
             {loading && (
-                <Card className="notice">
-                    <p>Buscando aparelhos…</p>
-                </Card>
+                <Spinner label="Buscando aparelhos" />
             )}
             {!loading && error && (
                 <Card className="notice">

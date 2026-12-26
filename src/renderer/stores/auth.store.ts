@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useDeviceStore } from './device.store';
 import type { AuthState } from '../../shared/interfaces/AuthState';
 
 // only what the screens need; the token stays in the main process
@@ -12,6 +13,8 @@ export const useAuthStore = create<AuthState>()((set) => ({
     },
     logout: async () => {
         await window.ac.logout();
+        // the next account must not see these devices
+        useDeviceStore.setState(useDeviceStore.getInitialState());
         set({ connected: false });
     },
 }));

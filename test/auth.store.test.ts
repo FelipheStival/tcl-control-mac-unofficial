@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import { useDeviceStore } from '../src/renderer/stores/device.store';
 import { useAuthStore } from '../src/renderer/stores/auth.store';
 
 beforeEach(() => {
@@ -48,4 +49,14 @@ test('passa a conectado', () => {
     useAuthStore.getState().setConnected(true);
 
     expect(useAuthStore.getState().connected).toBe(true);
+});
+
+test('sair esquece os aparelhos da conta', async () => {
+    fakeApi(async () => true);
+    useDeviceStore.setState({ devices: [{ id: '1', name: 'Sala', type: 'Split AC' }], power: { '1': true } });
+
+    await useAuthStore.getState().logout();
+
+    expect(useDeviceStore.getState().devices).toEqual([]);
+    expect(useDeviceStore.getState().power).toEqual({});
 });

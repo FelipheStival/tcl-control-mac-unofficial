@@ -26,6 +26,7 @@ test('mostra o estado atual do aparelho', async () => {
         ok: true,
         state: { power: true, temperature: 23, roomTemperature: 27, mode: 1, fan: 0 },
     });
+    expect(screen.getByRole('status', { name: 'Lendo o aparelho' })).toBeTruthy();
 
     expect(await screen.findByText('23°')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Desligar' })).toBeTruthy();
@@ -135,7 +136,7 @@ test('a leitura automática não trava os botões', async () => {
     panel('visible');
 
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Desligar' }).matches(':disabled')).toBe(false);
-    expect(screen.queryByText('Lendo o aparelho…')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
 });
 
 test('uma leitura antiga não desfaz o comando enviado depois dela', async () => {

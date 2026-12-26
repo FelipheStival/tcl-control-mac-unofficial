@@ -29,7 +29,7 @@ function monta(...results: DeviceListResult[]) {
 test('mostra o nome e o tipo de cada ar-condicionado', async () => {
     monta({ ok: true, devices: [{ id: '1', name: 'Sala', type: 'Split AC' }] });
 
-    expect(screen.getByText('Buscando aparelhos…')).toBeTruthy();
+    expect(screen.getByRole('status', { name: 'Buscando aparelhos' })).toBeTruthy();
     expect(await screen.findByText('Sala')).toBeTruthy();
     expect(screen.getByText('Split AC')).toBeTruthy();
 });
@@ -112,4 +112,13 @@ test('atualiza as bolinhas quando o painel reaparece', async () => {
     document.dispatchEvent(new Event('visibilitychange'));
 
     expect(await screen.findByRole('img', { name: 'Desligado' })).toBeTruthy();
+});
+
+test('ao voltar para a lista, mostra os aparelhos na hora e atualiza por trás', () => {
+    useDeviceStore.setState({ devices: two.devices });
+
+    monta(two);
+
+    expect(screen.getByText('Sala')).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
 });

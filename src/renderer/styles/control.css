@@ -147,7 +147,6 @@
     flex: 0 0 62px;
 }
 
-.control .hint,
 .control [role='alert'] {
     text-align: center;
 }

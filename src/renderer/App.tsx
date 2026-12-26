@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Page } from './components/Page';
+import { Spinner } from './components/Spinner';
 import { Control } from './pages/Control';
 import { Devices } from './pages/Devices';
 import { Login } from './pages/Login';
@@ -18,7 +19,7 @@ export function App() {
     if (checking) {
         return (
             <main>
-                <p>Carregando…</p>
+                <Spinner label="Carregando" />
             </main>
         );
     }

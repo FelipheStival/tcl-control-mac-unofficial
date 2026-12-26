@@ -8,6 +8,7 @@ import { ErrorMessage } from '../components/ErrorMessage';
 import { FanSelector } from '../components/FanSelector';
 import { Icon } from '../components/Icon';
 import { ModeSelector } from '../components/ModeSelector';
+import { Spinner } from '../components/Spinner';
 import { TemperatureControl } from '../components/TemperatureControl';
 import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import '../styles/glass.css';
@@ -81,7 +82,7 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
                 </header>
 
                 <ErrorMessage>{error}</ErrorMessage>
-                {!state && busy && <p className="hint">Lendo o aparelho…</p>}
+                {!state && busy && <Spinner label="Lendo o aparelho" />}
 
                 {state?.temperature !== undefined && (
                     <TemperatureControl

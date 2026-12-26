@@ -8,7 +8,8 @@ export const useDeviceStore = create<DeviceState>()((set, get) => ({
     selected: null,
     select: (selected) => set({ selected }),
     load: async () => {
-        set({ loading: true, error: '' });
+        // a list already on screen stays there while it is fetched again
+        set({ loading: get().devices.length === 0, error: '' });
         const result = await window.ac
             .listDevices()
             .catch(() => ({ ok: false, devices: [], error: 'Não foi possível buscar os aparelhos' }));
