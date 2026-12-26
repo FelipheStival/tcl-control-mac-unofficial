@@ -1,14 +1,54 @@
 :root {
     color-scheme: light dark;
     font-family: -apple-system, sans-serif;
+    font-size: 13px;
 }
 
 body {
     margin: 0;
     padding: 24px;
-    text-align: center;
 }
 
 h1 {
     font-size: 16px;
+    text-align: center;
+}
+
+main {
+    text-align: center;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+input,
+button {
+    font: inherit;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid GrayText;
+}
+
+button {
+    background: AccentColor;
+    color: AccentColorText;
+    border-color: transparent;
+}
+
+button:disabled {
+    opacity: 0.6;
+}
+
+[role='alert'] {
+    margin: 0;
+    color: #e5484d;
 }
