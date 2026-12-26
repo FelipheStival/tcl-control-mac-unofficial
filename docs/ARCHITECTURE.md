@@ -26,8 +26,7 @@ tcl-control-mac/
 │   │   └── services/
 │   │       ├── session.service.ts  guarda o token
 │   │       ├── aws/                tudo que fala com a Amazon
-│   │       │   ├── aws.service.ts   chave temporária
-│   │       │   └── sigv4.service.ts assina os pedidos
+│   │       │   └── aws.service.ts   chave temporária e assinatura
 │   │       ├── http/
 │   │       │   └── http.service.ts  pedidos HTTP com JSON
 │   │       └── tcl/                tudo que fala com a TCL
