@@ -3,6 +3,7 @@ import { FAN_NAMES, MAX_TEMPERATURE, MIN_TEMPERATURE, MODE_NAMES } from '../../.
 import { TCL_HEADERS } from '../../../shared/constants/tcl';
 import type { AcChanges } from '../../../shared/interfaces/AcChanges';
 import type { AcState } from '../../../shared/interfaces/AcState';
+import type { AwsCredentials } from '../../../shared/interfaces/AwsCredentials';
 import type { CloudSession } from '../../../shared/interfaces/CloudSession';
 import type { Device } from '../../../shared/interfaces/Device';
 import { AwsService } from '../aws/aws.service';
@@ -13,6 +14,8 @@ import { HttpService } from '../http/http.service';
  */
 export class DeviceService {
     private readonly http: HttpService;
+    // one temporary key per cloud access; forgotten together with it
+    private readonly keys = new WeakMap<CloudSession, AwsCredentials>();
     private readonly aws: Pick<AwsService, 'getCredentials' | 'sign'>;
 
     /**
@@ -126,7 +129,8 @@ export class DeviceService {
      * @returns the parsed answer
      */
     private async iot(cloud: CloudSession, path: string, query: string, body?: object): Promise<any> {
-        const credentials = await this.aws.getCredentials(cloud);
+        const credentials = this.keys.get(cloud) ?? (await this.aws.getCredentials(cloud));
+        this.keys.set(cloud, credentials);
         const host = `data-ats.iot.${cloud.region}.amazonaws.com`;
         const amzDate = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
         const headers = {

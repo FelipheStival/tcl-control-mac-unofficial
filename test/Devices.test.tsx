@@ -11,7 +11,7 @@ afterEach(cleanup);
 function monta(...results: DeviceListResult[]) {
     const listDevices = vi.fn<() => Promise<DeviceListResult>>();
     for (const result of results) listDevices.mockResolvedValueOnce(result);
-    window.ac = { login: vi.fn(), listDevices, hasSession: vi.fn(), logout: vi.fn(), readDevice: vi.fn() };
+    window.ac = { login: vi.fn(), listDevices, hasSession: vi.fn(), logout: vi.fn(), readDevice: vi.fn(), sendDevice: vi.fn() };
     const onLogout = vi.fn();
     render(<Devices onLogout={onLogout} />);
     return { listDevices, onLogout };

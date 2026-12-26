@@ -177,3 +177,12 @@ test.each([{ mode: 9 }, { fan: 8 }, { fan: -1 }])('não envia valor desconhecido
     await expect(service.send(cloud, 'DEV123', changes)).rejects.toThrow('Valor inválido');
     expect(fake).not.toHaveBeenCalled();
 });
+
+test('pede a chave uma vez só para o mesmo acesso à nuvem', async () => {
+    const { aws, service } = monta({ reported });
+
+    await service.read(cloud, 'DEV123');
+    await service.send(cloud, 'DEV123', { temperature: 22 });
+
+    expect(aws.getCredentials).toHaveBeenCalledTimes(1);
+});

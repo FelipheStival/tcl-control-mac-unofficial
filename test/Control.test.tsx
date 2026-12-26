@@ -6,12 +6,13 @@ import type { AcStateResult } from '../src/shared/interfaces/AcStateResult';
 
 afterEach(cleanup);
 
-function monta(result: AcStateResult) {
+function monta(result: AcStateResult, sent: AcStateResult = result) {
+    const sendDevice = vi.fn(async () => sent);
     const readDevice = vi.fn(async () => result);
-    window.ac = { login: vi.fn(), listDevices: vi.fn(), hasSession: vi.fn(), logout: vi.fn(), readDevice };
+    window.ac = { login: vi.fn(), listDevices: vi.fn(), hasSession: vi.fn(), logout: vi.fn(), readDevice, sendDevice };
     const onBack = vi.fn();
     render(<Control device={{ id: '1', name: 'Sala', type: 'Split AC' }} onBack={onBack} />);
-    return { readDevice, onBack };
+    return { readDevice, sendDevice, onBack };
 }
 
 test('mostra o estado atual do aparelho', async () => {
@@ -21,10 +22,10 @@ test('mostra o estado atual do aparelho', async () => {
     });
 
     expect(await screen.findByText('23°')).toBeTruthy();
-    expect(screen.getByText('Ligado')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Desligar' })).toBeTruthy();
     expect(screen.getByText('Ambiente 27°')).toBeTruthy();
-    expect(screen.getByText('Frio')).toBeTruthy();
-    expect(screen.getByText('Ventilação Auto')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Frio' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Ventilação' }).value).toBe('0');
     expect(readDevice).toHaveBeenCalledWith('1');
 });
 
@@ -36,4 +37,52 @@ test('mostra o erro e deixa atualizar e voltar', async () => {
     await vi.waitFor(() => expect(readDevice).toHaveBeenCalledTimes(2));
     fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
     expect(onBack).toHaveBeenCalled();
+});
+
+const on: AcStateResult = { ok: true, state: { power: true, temperature: 23, mode: 1, fan: 0 } };
+
+test.each([
+    ['Desligar', { power: false }],
+    ['Aumentar temperatura', { temperature: 24 }],
+    ['Diminuir temperatura', { temperature: 22 }],
+    ['Quente', { mode: 4 }],
+])('o botão %s envia o comando', async (name, changes) => {
+    const { sendDevice } = monta(on);
+
+    fireEvent.click(await screen.findByRole('button', { name }));
+
+    await vi.waitFor(() => expect(sendDevice).toHaveBeenCalledWith('1', changes));
+});
+
+test('muda a ventilação', async () => {
+    const { sendDevice } = monta(on);
+
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Ventilação' }), { target: { value: '7' } });
+
+    await vi.waitFor(() => expect(sendDevice).toHaveBeenCalledWith('1', { fan: 7 }));
+});
+
+test('mostra o novo estado depois do comando', async () => {
+    monta(on, { ok: true, state: { ...on.state, temperature: 24 } });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Aumentar temperatura' }));
+
+    expect(await screen.findByText('24°')).toBeTruthy();
+});
+
+test('mantém o estado na tela quando o comando falha', async () => {
+    monta(on, { ok: false, error: 'Sem conexão com o servidor' });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Desligar' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Sem conexão com o servidor');
+    expect(screen.getByText('23°')).toBeTruthy();
+});
+
+test('não passa dos limites de temperatura', async () => {
+    monta({ ok: true, state: { power: true, temperature: 31 } });
+
+    const up = await screen.findByRole<HTMLButtonElement>('button', { name: 'Aumentar temperatura' });
+
+    expect(up.disabled).toBe(true);
 });

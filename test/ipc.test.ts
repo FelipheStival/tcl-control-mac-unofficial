@@ -1,7 +1,7 @@
 import type { IpcMain } from 'electron';
 import { expect, test, vi } from 'vitest';
 import { registerIpc } from '../src/main/ipc/ipc';
-import { DEVICES_CHANNEL, READ_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../src/shared/constants/ipc';
+import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../src/shared/constants/ipc';
 import type { LoginInput } from '../src/shared/interfaces/LoginInput';
 
 const input = { email: 'pessoa@exemplo.com', password: 'abc' };
@@ -25,7 +25,11 @@ function monta() {
         clear: vi.fn(async () => {}),
     };
     const cloud = { connect: vi.fn(async () => cloudSession) };
-    const devices = { list: vi.fn(async () => [device]), read: vi.fn(async () => ({ power: true })) };
+    const devices = {
+        list: vi.fn(async () => [device]),
+        read: vi.fn(async () => ({ power: true })),
+        send: vi.fn(async () => ({ power: false })),
+    };
     registerIpc({ handle: (channel, listener) => void handlers.set(channel, listener) }, auth, sessions, cloud, devices);
     const lista = () => handlers.get(DEVICES_CHANNEL)!({} as never);
     const chama = (channel: string, ...args: unknown[]) => handlers.get(channel)!({} as never, ...args);
@@ -110,4 +114,39 @@ test('devolve a mensagem quando a leitura falha', async () => {
     devices.read.mockRejectedValue(new Error('Aparelho incompatível ou sem acesso'));
 
     await expect(chama(READ_CHANNEL, '1')).resolves.toEqual({ ok: false, error: 'Aparelho incompatível ou sem acesso' });
+});
+
+test('envia o comando e devolve o novo estado', async () => {
+    const { devices, chama } = monta();
+
+    await expect(chama(SEND_CHANNEL, '1', { power: false })).resolves.toEqual({ ok: true, state: { power: false } });
+    expect(devices.send).toHaveBeenCalledWith(cloudSession, '1', { power: false });
+});
+
+test('reaproveita o acesso à nuvem entre os pedidos', async () => {
+    const { cloud, chama } = monta();
+
+    await chama(READ_CHANNEL, '1');
+    await chama(SEND_CHANNEL, '1', { power: true });
+
+    expect(cloud.connect).toHaveBeenCalledTimes(1);
+});
+
+test('renova o acesso e tenta mais uma vez quando o guardado falha', async () => {
+    const { cloud, devices, chama } = monta();
+    await chama(READ_CHANNEL, '1');
+    devices.read.mockRejectedValueOnce(new Error('vencido'));
+
+    await expect(chama(READ_CHANNEL, '1')).resolves.toEqual({ ok: true, state: { power: true } });
+    expect(cloud.connect).toHaveBeenCalledTimes(2);
+});
+
+test('esquece o acesso ao sair, para não usar a conta anterior', async () => {
+    const { cloud, chama } = monta();
+    await chama(READ_CHANNEL, '1');
+
+    await chama(LOGOUT_CHANNEL);
+    await chama(READ_CHANNEL, '1');
+
+    expect(cloud.connect).toHaveBeenCalledTimes(2);
 });

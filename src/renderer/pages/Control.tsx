@@ -1,45 +1,102 @@
 import { useCallback, useEffect, useState } from 'react';
-import { FAN_NAMES, GEAR_NAMES, MODE_NAMES } from '../../shared/constants/ac';
+import { FAN_NAMES, GEAR_NAMES, MAX_TEMPERATURE, MIN_TEMPERATURE, MODE_NAMES } from '../../shared/constants/ac';
+import type { AcChanges } from '../../shared/interfaces/AcChanges';
+import type { AcState } from '../../shared/interfaces/AcState';
 import type { AcStateResult } from '../../shared/interfaces/AcStateResult';
 import type { Device } from '../../shared/interfaces/Device';
 
 export function Control({ device, onBack }: { device: Device; onBack: () => void }) {
-    // undefined while reading
-    const [result, setResult] = useState<AcStateResult>();
+    const [state, setState] = useState<AcState>();
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(true);
 
-    const load = useCallback(async () => {
-        setResult(undefined);
-        setResult(
-            await window.ac
-                .readDevice(device.id)
-                .catch(() => ({ ok: false, error: 'Não foi possível ler o aparelho' })),
-        );
-    }, [device.id]);
+    // a failed request keeps the last known state on screen
+    const run = useCallback(async (request: () => Promise<AcStateResult>) => {
+        setBusy(true);
+        setError('');
+        const result = await request().catch(() => ({ ok: false, state: undefined, error: undefined }));
+        if (result.state) setState(result.state);
+        if (!result.ok) setError(result.error ?? 'Não foi possível falar com o aparelho');
+        setBusy(false);
+    }, []);
+
+    const load = useCallback(() => run(() => window.ac.readDevice(device.id)), [run, device.id]);
+    const send = (changes: AcChanges) => run(() => window.ac.sendDevice(device.id, changes));
 
     useEffect(() => {
         load();
     }, [load]);
 
-    const state = result?.state;
+    const temperature = state?.temperature;
 
     return (
         <main>
             <h1>{device.name}</h1>
-            {!result && <p>Lendo o aparelho…</p>}
-            {result?.error && <p role="alert">{result.error}</p>}
+            {error && <p role="alert">{error}</p>}
+            {!state && busy && <p>Lendo o aparelho…</p>}
             {state && (
-                <>
-                    <p>{state.power ? 'Ligado' : 'Desligado'}</p>
-                    {state.temperature !== undefined && <p className="temperature">{state.temperature}°</p>}
+                <fieldset disabled={busy}>
+                    <button type="button" aria-pressed={state.power} onClick={() => send({ power: !state.power })}>
+                        {state.power ? 'Desligar' : 'Ligar'}
+                    </button>
+
+                    {temperature !== undefined && (
+                        <div className="row">
+                            <button
+                                type="button"
+                                aria-label="Diminuir temperatura"
+                                disabled={temperature <= MIN_TEMPERATURE}
+                                onClick={() => send({ temperature: temperature - 1 })}
+                            >
+                                −
+                            </button>
+                            <p className="temperature">{temperature}°</p>
+                            <button
+                                type="button"
+                                aria-label="Aumentar temperatura"
+                                disabled={temperature >= MAX_TEMPERATURE}
+                                onClick={() => send({ temperature: temperature + 1 })}
+                            >
+                                +
+                            </button>
+                        </div>
+                    )}
                     {state.roomTemperature !== undefined && <p>Ambiente {state.roomTemperature}°</p>}
-                    {state.mode !== undefined && <p>{MODE_NAMES[state.mode]}</p>}
-                    {state.fan !== undefined && <p>Ventilação {(state.sevenGears ? GEAR_NAMES : FAN_NAMES)[state.fan]}</p>}
-                </>
+
+                    {state.mode !== undefined && (
+                        <div className="row">
+                            {MODE_NAMES.map((name, mode) => (
+                                <button
+                                    key={name}
+                                    type="button"
+                                    className="mode"
+                                    aria-pressed={state.mode === mode}
+                                    onClick={() => send({ mode })}
+                                >
+                                    {name}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
+                    {state.fan !== undefined && (
+                        <label>
+                            Ventilação
+                            <select value={state.fan} onChange={(e) => send({ fan: Number(e.target.value) })}>
+                                {(state.sevenGears ? GEAR_NAMES : FAN_NAMES).map((name, fan) => (
+                                    <option key={name} value={fan}>
+                                        {name}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    )}
+                </fieldset>
             )}
             <button type="button" onClick={onBack}>
                 Voltar
             </button>
-            <button type="button" onClick={load} disabled={!result}>
+            <button type="button" onClick={load} disabled={busy}>
                 Atualizar
             </button>
         </main>
