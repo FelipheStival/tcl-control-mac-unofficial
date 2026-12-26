@@ -38,8 +38,7 @@
     text-transform: none;
 }
 
-.screen.tv form button,
-.screen.tv > button {
+.screen.tv form button {
     width: 100%;
     padding: 10px;
     border-radius: 999px;

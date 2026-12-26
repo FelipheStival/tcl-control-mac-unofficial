@@ -112,3 +112,46 @@ body:has(.screen) {
     border-color: transparent;
     background: var(--color-primary);
 }
+
+/* a screen with a centred warning uses the whole panel height */
+.screen:has(.connection) {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 24px);
+}
+
+.screen .card:has(.connection) {
+    flex: 1;
+}
+
+.screen .connection {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 0 24px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.screen .connection .icon {
+    width: 56px;
+    height: 56px;
+}
+
+.connection p {
+    margin: 0;
+}
+
+/* calm text instead of the red used for errors above the controls */
+.screen .connection [role='alert'] {
+    color: var(--muted);
+}
+
+.screen .connection button {
+    color: light-dark(black, white);
+    padding: 9px 18px;
+    border-radius: 999px;
+}

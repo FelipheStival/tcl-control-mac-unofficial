@@ -32,6 +32,7 @@ import {
     Volume1,
     Volume2,
     VolumeX,
+    WifiOff,
     Wind,
     Zap,
 } from 'lucide-react';
@@ -63,6 +64,7 @@ const ICONS = {
     fan: Fan,
     thermometer: Thermometer,
     mute: VolumeX,
+    offline: WifiOff,
     tv: Tv,
     volumeDown: Volume1,
     volumeUp: Volume2,

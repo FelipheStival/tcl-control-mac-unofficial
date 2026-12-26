@@ -4,6 +4,7 @@ import type { AcState } from '../../shared/interfaces/AcState';
 import type { AcStateResult } from '../../shared/interfaces/AcStateResult';
 import type { Device } from '../../shared/interfaces/Device';
 import { Button } from '../components/Button';
+import { ConnectionError } from '../components/ConnectionError';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { FanSelector } from '../components/FanSelector';
 import { Icon } from '../components/Icon';
@@ -84,7 +85,12 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
                     </div>
                 </header>
 
-                <ErrorMessage>{error}</ErrorMessage>
+                {/* with nothing read yet there is only the warning; later errors stay above the controls */}
+                {state ? (
+                    <ErrorMessage>{error}</ErrorMessage>
+                ) : (
+                    error && !busy && <ConnectionError message={error} onRetry={() => load()} />
+                )}
                 {!state && busy && <Spinner label="Lendo o aparelho" />}
 
                 {state?.temperature !== undefined && (

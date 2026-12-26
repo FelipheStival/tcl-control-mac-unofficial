@@ -239,3 +239,12 @@ test('mostra o nome do aparelho no topo', () => {
 
     expect(screen.getByRole('heading', { name: 'Sala' })).toBeTruthy();
 });
+
+test('sem conexão, mostra o aviso central e tenta ler de novo quando pedido', async () => {
+    const { readDevice } = monta({ ok: false, error: 'Sem conexão com o servidor' });
+    readDevice.mockResolvedValueOnce({ ok: false, error: 'Sem conexão com o servidor' });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Tentar de novo' }));
+
+    await vi.waitFor(() => expect(readDevice).toHaveBeenCalledTimes(2));
+});

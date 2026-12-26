@@ -3,6 +3,7 @@ import type { Tv } from '../../shared/interfaces/Tv';
 import type { TvKey } from '../../shared/interfaces/TvKey';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { ConnectionError } from '../components/ConnectionError';
 import { DirectionPad } from '../components/DirectionPad';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Icon } from '../components/Icon';
@@ -57,9 +58,9 @@ export function TvRemote({ tv, onBack }: { tv: Tv; onBack: () => void }) {
                 </div>
             </header>
 
-            <ErrorMessage>{error}</ErrorMessage>
+            {step !== 'failed' && <ErrorMessage>{error}</ErrorMessage>}
             {step === 'waiting' && <Spinner label="Conectando à TV" />}
-            {step === 'failed' && <Button onClick={open}>Tentar de novo</Button>}
+            {step === 'failed' && <ConnectionError message={error} onRetry={open} />}
             {step === 'code' && (
                 <form onSubmit={submit} noValidate>
                     <p>Digite o código que apareceu na TV</p>
