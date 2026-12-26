@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { login } from '../src/main/services/auth.service';
+import { AuthService } from '../src/main/services/auth.service';
 
 const input = { email: 'pessoa@exemplo.com', password: 'abc' };
 
@@ -10,13 +10,13 @@ function responde(body: unknown, status = 200) {
 test('devolve a sessão quando a TCL aceita o login', async () => {
     const fetchFalso = responde({ status: 1, token: 'tok-123', user: { username: 'u-1' } });
 
-    await expect(login(input, fetchFalso)).resolves.toEqual({ user: 'u-1', token: 'tok-123' });
+    await expect(new AuthService(fetchFalso).login(input)).resolves.toEqual({ user: 'u-1', token: 'tok-123' });
 });
 
 test('envia o e-mail e o MD5 da senha, nunca a senha', async () => {
     const fetchFalso = responde({ status: 1, token: 'tok-123', user: { username: 'u-1' } });
 
-    await login(input, fetchFalso);
+    await new AuthService(fetchFalso).login(input);
 
     const [url, options] = fetchFalso.mock.calls[0]!;
     const body = JSON.parse(String(options?.body));
@@ -29,19 +29,19 @@ test('envia o e-mail e o MD5 da senha, nunca a senha', async () => {
 test('informa quando a TCL recusa o login', async () => {
     const fetchFalso = responde({ status: -1, msg: 'senha incorreta' });
 
-    await expect(login(input, fetchFalso)).rejects.toThrow('Login recusado (status -1) senha incorreta');
+    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('Login recusado (status -1) senha incorreta');
 });
 
 test('não aceita uma resposta sem token', async () => {
     const fetchFalso = responde({ status: 1, user: { username: 'u-1' } });
 
-    await expect(login(input, fetchFalso)).rejects.toThrow('A TCL não devolveu a sessão');
+    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('A TCL não devolveu a sessão');
 });
 
 test('informa o código quando o servidor responde com erro', async () => {
     const fetchFalso = responde({}, 500);
 
-    await expect(login(input, fetchFalso)).rejects.toThrow('Erro da TCL: HTTP 500');
+    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('Erro da TCL: HTTP 500');
 });
 
 test('informa quando não há rede', async () => {
@@ -49,5 +49,5 @@ test('informa quando não há rede', async () => {
         throw new TypeError('fetch failed');
     });
 
-    await expect(login(input, fetchFalso)).rejects.toThrow('Sem conexão com a TCL');
+    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('Sem conexão com a TCL');
 });
