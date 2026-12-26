@@ -12,6 +12,8 @@ export const SEND_CHANNEL = 'devices:send';
 
 export const TV_DISCOVER_CHANNEL = 'tv:discover';
 
+export const TV_SAVED_CHANNEL = 'tv:saved';
+
 export const TV_OPEN_CHANNEL = 'tv:open';
 
 export const TV_CONFIRM_CHANNEL = 'tv:confirm';

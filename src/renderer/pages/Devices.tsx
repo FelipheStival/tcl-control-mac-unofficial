@@ -31,7 +31,7 @@ export function Devices({ onLogout }: { onLogout: () => void }) {
 
     async function refresh() {
         setRefreshing(true);
-        await Promise.allSettled([load(), discover()]);
+        await Promise.allSettled([load(true), discover()]);
         setRefreshing(false);
     }
 
@@ -64,7 +64,7 @@ export function Devices({ onLogout }: { onLogout: () => void }) {
             {!loading && error && (
                 <Card className="notice">
                     <ErrorMessage>{error}</ErrorMessage>
-                    <Button onClick={load}>Tentar de novo</Button>
+                    <Button onClick={() => load(true)}>Tentar de novo</Button>
                     <Button onClick={onLogout}>Entrar de novo</Button>
                 </Card>
             )}

@@ -1,6 +1,6 @@
 import { app, ipcMain, safeStorage, type Tray } from 'electron';
 import { join } from 'node:path';
-import { FILES_DIR, SESSION_FILE, TV_FILE } from '../shared/constants/files';
+import { DEVICES_FILE, FILES_DIR, SESSION_FILE, TV_FILE, TV_LIST_FILE } from '../shared/constants/files';
 import { registerIpc } from './ipc/ipc';
 import { registerTvIpc } from './ipc/tv.ipc';
 import { AuthService } from './services/tcl/auth.service';
@@ -18,9 +18,20 @@ let tray: Tray | undefined;
 function start(): void {
     app.dock?.hide();
 
-    const sessions = new SessionService(join(app.getPath('userData'), FILES_DIR, SESSION_FILE), safeStorage);
-    registerIpc(ipcMain, new AuthService(), sessions, new CloudService(), new AcService());
-    registerTvIpc(ipcMain, new TvService(new StorageService(join(app.getPath('userData'), FILES_DIR, TV_FILE), safeStorage)));
+    const file = (name: string) => join(app.getPath('userData'), FILES_DIR, name);
+    const sessions = new SessionService(file(SESSION_FILE), safeStorage);
+    registerIpc(
+        ipcMain,
+        new AuthService(),
+        sessions,
+        new CloudService(),
+        new AcService(),
+        new StorageService(file(DEVICES_FILE), safeStorage),
+    );
+    registerTvIpc(
+        ipcMain,
+        new TvService(new StorageService(file(TV_FILE), safeStorage), new StorageService(file(TV_LIST_FILE), safeStorage)),
+    );
 
     tray = createTray(new PanelWindow());
 }

@@ -1,6 +1,6 @@
 import { createAndroidRemote } from '@kud/androidtv-remote';
 import { Bonjour } from 'bonjour-service';
-import { TV_CLIENT_NAME, TV_DISCOVERY_MS, TV_KEYS, TV_SERVICE_TYPE, TV_TIMEOUT_MS } from '../../../shared/constants/tv';
+import { TV_CLIENT_NAME, TV_DISCOVERY_MS, TV_KEYS, TV_QUERY_MS, TV_SERVICE_TYPE, TV_TIMEOUT_MS } from '../../../shared/constants/tv';
 import type { Tv } from '../../../shared/interfaces/Tv';
 import type { TvCertificate } from '../../../shared/interfaces/TvCertificate';
 import type { TvKey } from '../../../shared/interfaces/TvKey';
@@ -17,7 +17,10 @@ interface Remote {
 }
 type CreateRemote = (host: string, options: { cert?: TvCertificate; service_name: string; model: string }) => Remote;
 interface Finder {
-    find(options: { type: string }, onUp: (service: { name: string; addresses?: string[] }) => void): { stop(): void };
+    find(
+        options: { type: string },
+        onUp: (service: { name: string; addresses?: string[] }) => void,
+    ): { stop(): void; update(): void };
     destroy(): void;
 }
 type Certificates = Record<string, TvCertificate>;
@@ -33,19 +36,28 @@ export class TvService {
 
     /**
      * @param storage keeps the certificate of each paired TV
+     * @param known keeps the TVs already seen
      * @param createRemote creates the connection; tests pass a fake one
      * @param createFinder searches the network; tests pass a fake one
      */
     constructor(
         private readonly storage: Pick<StorageService<Certificates>, 'load' | 'save'>,
+        private readonly known: Pick<StorageService<Tv[]>, 'load' | 'save'>,
         private readonly createRemote: CreateRemote = createAndroidRemote,
         private readonly createFinder: () => Finder = () => new Bonjour({}, () => {}),
     ) {}
 
     /**
+     * @returns the TVs seen before, without searching
+     */
+    async savedTvs(): Promise<Tv[]> {
+        return (await this.known.load()) ?? [];
+    }
+
+    /**
      * Searches the local network for a few seconds.
      *
-     * @returns the TVs found, possibly none
+     * @returns the TVs seen before and the new ones, with their latest addresses
      */
     async discoverLocalTvs(): Promise<Tv[]> {
         const finder = this.createFinder();
@@ -54,10 +66,18 @@ export class TvService {
             const host = addresses?.find((address) => /^\d+(\.\d+){3}$/.test(address));
             if (host) found.set(name, { id: name, name, host });
         });
+        const again = setInterval(() => browser.update(), TV_QUERY_MS);
         await new Promise((resolve) => setTimeout(resolve, TV_DISCOVERY_MS));
+        clearInterval(again);
         browser.stop();
         finder.destroy();
-        return [...found.values()];
+
+        // a TV that did not answer this time is kept
+        const all = new Map((await this.savedTvs()).map((tv) => [tv.id, tv]));
+        for (const tv of found.values()) all.set(tv.id, tv);
+        const list = [...all.values()];
+        await this.known.save(list).catch(() => {});
+        return list;
     }
 
     /**

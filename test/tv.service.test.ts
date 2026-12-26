@@ -42,12 +42,18 @@ class FakeRemote extends EventEmitter {
     });
 }
 
-function monta({ saved = {} as Record<string, TvCertificate>, reachable = true, services = [] as object[] } = {}) {
+function monta({ saved = {} as Record<string, TvCertificate>, reachable = true, services = [] as object[], known = [] as object[] } = {}) {
     let stored: Record<string, TvCertificate> = saved;
     const storage = {
         load: vi.fn(async () => stored),
         save: vi.fn(async (data: Record<string, TvCertificate>) => void (stored = data)),
     };
+    let list: any = known.length ? known : null;
+    const tvs = {
+        load: vi.fn(async () => list),
+        save: vi.fn(async (next: unknown) => void (list = next)),
+    };
+    const update = vi.fn();
     const remotes: FakeRemote[] = [];
     const createRemote = vi.fn((_host: string, options: { cert?: TvCertificate }) => {
         const remote = new FakeRemote(options.cert !== undefined, reachable);
@@ -57,12 +63,12 @@ function monta({ saved = {} as Record<string, TvCertificate>, reachable = true, 
     const bonjour = {
         find: vi.fn((_options: object, onUp: (service: object) => void) => {
             services.forEach(onUp);
-            return { stop: vi.fn() };
+            return { stop: vi.fn(), update };
         }),
         destroy: vi.fn(),
     };
-    const service = new TvService(storage, createRemote, () => bonjour);
-    return { service, storage, remotes, createRemote, bonjour, stored: () => stored };
+    const service = new TvService(storage, tvs, createRemote, () => bonjour);
+    return { service, storage, tvs, update, remotes, createRemote, bonjour, stored: () => stored };
 }
 
 test('procura as TVs que se anunciam na rede, com o endereço IPv4 e sem repetir', async () => {
@@ -153,4 +159,31 @@ test('sabe quais TVs já foram pareadas', async () => {
 
     await expect(service.isPaired(tv)).resolves.toBe(true);
     await expect(service.isPaired({ ...tv, id: 'Outra' })).resolves.toBe(false);
+});
+
+test('não esquece uma TV que não respondeu, e atualiza o endereço da que respondeu', async () => {
+    vi.useFakeTimers();
+    const quarto = { id: 'Quarto', name: 'Quarto', host: '192.168.0.30' };
+    const { service, tvs } = monta({
+        known: [{ ...tv, host: '192.168.0.99' }, quarto],
+        services: [{ name: 'Sala TV', addresses: ['192.168.0.20'] }],
+    });
+
+    const found = service.discoverLocalTvs();
+    await vi.advanceTimersByTimeAsync(3000);
+
+    await expect(found).resolves.toEqual([tv, quarto]);
+    await expect(service.savedTvs()).resolves.toEqual([tv, quarto]);
+    expect(tvs.save).toHaveBeenCalledWith([tv, quarto]);
+});
+
+test('pergunta de novo na rede enquanto espera', async () => {
+    vi.useFakeTimers();
+    const { service, update } = monta();
+
+    const found = service.discoverLocalTvs();
+    await vi.advanceTimersByTimeAsync(3000);
+    await found;
+
+    expect(update).toHaveBeenCalledTimes(2);
 });

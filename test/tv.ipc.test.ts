@@ -1,7 +1,7 @@
 import type { IpcMain } from 'electron';
 import { expect, test, vi } from 'vitest';
 import { registerTvIpc } from '../src/main/ipc/tv.ipc';
-import { TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL } from '../src/shared/constants/ipc';
+import { TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL } from '../src/shared/constants/ipc';
 
 const tv = { id: 'Sala TV', name: 'Sala TV', host: '192.168.0.20' };
 
@@ -10,6 +10,7 @@ function monta(paired: boolean) {
     const ipcMain = { handle: (channel: string, fn: any) => void handlers.set(channel, fn) } as Pick<IpcMain, 'handle'>;
     const tvs = {
         discoverLocalTvs: vi.fn(async () => [tv]),
+        savedTvs: vi.fn(async () => [tv]),
         isPaired: vi.fn(async () => paired),
         pair: vi.fn(async () => {}),
         confirmCode: vi.fn(async () => {}),
@@ -21,12 +22,13 @@ function monta(paired: boolean) {
     return { tvs, ask };
 }
 
-test('entrega as TVs encontradas, ou nenhuma se a busca falhar', async () => {
+test('entrega as TVs encontradas, ou as guardadas se a busca falhar', async () => {
     const { tvs, ask } = monta(true);
     await expect(ask(TV_DISCOVER_CHANNEL)).resolves.toEqual([tv]);
 
     tvs.discoverLocalTvs.mockRejectedValueOnce(new Error('sem rede'));
-    await expect(ask(TV_DISCOVER_CHANNEL)).resolves.toEqual([]);
+    await expect(ask(TV_DISCOVER_CHANNEL)).resolves.toEqual([tv]);
+    await expect(ask(TV_SAVED_CHANNEL)).resolves.toEqual([tv]);
 });
 
 test('abrir uma TV pareada conecta', async () => {

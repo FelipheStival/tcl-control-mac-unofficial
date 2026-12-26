@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL } from '../src/shared/constants/ipc';
+import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL } from '../src/shared/constants/ipc';
 
 const electron = vi.hoisted(() => ({
     contextBridge: { exposeInMainWorld: vi.fn() },
@@ -18,8 +18,8 @@ test('expõe só os pedidos conhecidos em window.ac e os encaminha ao processo p
     await expect(api.login(input)).resolves.toEqual({ ok: true });
     expect(electron.ipcRenderer.invoke).toHaveBeenCalledWith(LOGIN_CHANNEL, input);
 
-    await api.listDevices();
-    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(DEVICES_CHANNEL);
+    await api.listDevices(true);
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(DEVICES_CHANNEL, true);
 
     await api.hasSession();
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(SESSION_CHANNEL);
@@ -42,6 +42,8 @@ test('expõe os pedidos da TV em window.tv', async () => {
     const [, api] = electron.contextBridge.exposeInMainWorld.mock.calls.find(([name]) => name === 'tv')!;
     const tv = { id: 'a', name: 'a', host: '1.2.3.4' };
 
+    await api.saved();
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_SAVED_CHANNEL);
     await api.discover();
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_DISCOVER_CHANNEL);
     await api.open(tv);

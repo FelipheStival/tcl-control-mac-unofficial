@@ -6,7 +6,8 @@ import type { LoginResult } from './LoginResult';
 
 export interface AcApi {
     login(input: LoginInput): Promise<LoginResult>;
-    listDevices(): Promise<DeviceListResult>;
+    // refresh asks the cloud again instead of using the saved list
+    listDevices(refresh?: boolean): Promise<DeviceListResult>;
     hasSession(): Promise<boolean>;
     logout(): Promise<void>;
     readDevice(deviceId: string): Promise<AcStateResult>;

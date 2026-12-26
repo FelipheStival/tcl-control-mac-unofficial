@@ -10,6 +10,7 @@ const tv = { id: 'Sala TV', name: 'Sala TV', host: '192.168.0.20' };
 
 function monta(opened: TvResult, confirmed: TvResult = { ok: true }) {
     const api = {
+        saved: vi.fn(),
         discover: vi.fn(),
         open: vi.fn(async () => opened),
         confirmCode: vi.fn(async () => confirmed),

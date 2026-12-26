@@ -9,6 +9,7 @@ import type { DeviceListResult } from '../src/shared/interfaces/DeviceListResult
 beforeEach(() => {
     powered = {};
     tvs = [];
+    saved = [];
     useTvStore.setState(useTvStore.getInitialState());
     useDeviceStore.setState(useDeviceStore.getInitialState());
 });
@@ -17,6 +18,7 @@ afterEach(cleanup);
 // which devices answer as on or off; any other one fails to be read
 let powered: Record<string, boolean> = {};
 let tvs: { id: string; name: string; host: string }[] = [];
+let saved: typeof tvs = [];
 
 function monta(...results: DeviceListResult[]) {
     const readDevice = vi.fn(async (id: string) =>
@@ -25,7 +27,7 @@ function monta(...results: DeviceListResult[]) {
     const listDevices = vi.fn<() => Promise<DeviceListResult>>();
     for (const result of results) listDevices.mockResolvedValueOnce(result);
     window.ac = { login: vi.fn(), listDevices, hasSession: vi.fn(), logout: vi.fn(), readDevice, sendDevice: vi.fn() };
-    window.tv = { discover: vi.fn(async () => tvs), open: vi.fn(), confirmCode: vi.fn(), sendKey: vi.fn() };
+    window.tv = { saved: vi.fn(async () => saved), discover: vi.fn(async () => tvs), open: vi.fn(), confirmCode: vi.fn(), sendKey: vi.fn() };
     const onLogout = vi.fn();
     render(<Devices onLogout={onLogout} />);
     return { listDevices, onLogout, readDevice };
@@ -172,6 +174,16 @@ test('o botão de atualizar busca de novo os aparelhos e as TVs', async () => {
 
     expect(await screen.findByText('Quarto')).toBeTruthy();
     expect(await screen.findByText('TV Quarto')).toBeTruthy();
-    expect(listDevices).toHaveBeenCalledTimes(2);
+    expect(listDevices).toHaveBeenLastCalledWith(true);
     await vi.waitFor(() => expect(button.disabled).toBe(false));
+});
+
+test('mostra as TVs guardadas sem esperar a busca na rede', async () => {
+    saved = [{ id: 'TV Quarto', name: 'TV Quarto', host: '192.168.0.9' }];
+    monta({ ok: true, devices: [] });
+    window.tv.discover = vi.fn(() => new Promise<never>(() => {}));
+    useTvStore.setState(useTvStore.getInitialState());
+    void useTvStore.getState().discover();
+
+    expect(await screen.findByText('TV Quarto')).toBeTruthy();
 });

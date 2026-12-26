@@ -7,11 +7,11 @@ export const useDeviceStore = create<DeviceState>()((set, get) => ({
     error: '',
     selected: null,
     select: (selected) => set({ selected }),
-    load: async () => {
+    load: async (refresh) => {
         // a list already on screen stays there while it is fetched again
         set({ loading: get().devices.length === 0, error: '' });
         const result = await window.ac
-            .listDevices()
+            .listDevices(refresh)
             .catch(() => ({ ok: false, devices: [], error: 'Não foi possível buscar os aparelhos' }));
         set({ loading: false, devices: result.devices, error: result.error ?? '' });
         // the names show at once; the dots arrive as each device answers

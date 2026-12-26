@@ -30,11 +30,17 @@ function monta() {
         read: vi.fn(async () => ({ power: true })),
         send: vi.fn(async () => ({ power: false })),
     };
-    registerIpc({ handle: (channel, listener) => void handlers.set(channel, listener) }, auth, sessions, cloud, devices);
-    const lista = () => handlers.get(DEVICES_CHANNEL)!({} as never);
+    let stored: (typeof device)[] | null = null;
+    const saved = {
+        load: vi.fn(async () => stored),
+        save: vi.fn(async (list: (typeof device)[]) => void (stored = list)),
+        clear: vi.fn(async () => void (stored = null)),
+    };
+    registerIpc({ handle: (channel, listener) => void handlers.set(channel, listener) }, auth, sessions, cloud, devices, saved);
+    const lista = (refresh?: boolean) => handlers.get(DEVICES_CHANNEL)!({} as never, refresh);
     const chama = (channel: string, ...args: unknown[]) => handlers.get(channel)!({} as never, ...args);
     const pede = (data: LoginInput) => handlers.get(LOGIN_CHANNEL)!({} as never, data);
-    return { auth, sessions, cloud, devices, pede, lista, chama };
+    return { auth, sessions, cloud, devices, saved, pede, lista, chama };
 }
 
 test('faz o login, salva a sessão e não devolve o token', async () => {
@@ -149,4 +155,24 @@ test('esquece o acesso ao sair, para não usar a conta anterior', async () => {
     await chama(READ_CHANNEL, '1');
 
     expect(cloud.connect).toHaveBeenCalledTimes(2);
+});
+
+test('guarda a lista e não volta à nuvem enquanto não pedirem para atualizar', async () => {
+    const { devices, lista } = monta();
+
+    await lista();
+    await expect(lista()).resolves.toEqual({ ok: true, devices: [device] });
+    expect(devices.list).toHaveBeenCalledTimes(1);
+
+    await lista(true);
+    expect(devices.list).toHaveBeenCalledTimes(2);
+});
+
+test('entrar ou sair apaga a lista guardada', async () => {
+    const { saved, pede, chama } = monta();
+
+    await pede(input);
+    await chama(LOGOUT_CHANNEL);
+
+    expect(saved.clear).toHaveBeenCalledTimes(2);
 });
