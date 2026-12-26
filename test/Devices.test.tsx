@@ -5,16 +5,25 @@ import { Devices } from '../src/renderer/pages/Devices';
 import { useDeviceStore } from '../src/renderer/stores/device.store';
 import type { DeviceListResult } from '../src/shared/interfaces/DeviceListResult';
 
-beforeEach(() => useDeviceStore.setState(useDeviceStore.getInitialState()));
+beforeEach(() => {
+    powered = {};
+    useDeviceStore.setState(useDeviceStore.getInitialState());
+});
 afterEach(cleanup);
 
+// which devices answer as on or off; any other one fails to be read
+let powered: Record<string, boolean> = {};
+
 function monta(...results: DeviceListResult[]) {
+    const readDevice = vi.fn(async (id: string) =>
+        id in powered ? { ok: true, state: { power: powered[id] } } : { ok: false, error: 'x' },
+    );
     const listDevices = vi.fn<() => Promise<DeviceListResult>>();
     for (const result of results) listDevices.mockResolvedValueOnce(result);
-    window.ac = { login: vi.fn(), listDevices, hasSession: vi.fn(), logout: vi.fn(), readDevice: vi.fn(), sendDevice: vi.fn() };
+    window.ac = { login: vi.fn(), listDevices, hasSession: vi.fn(), logout: vi.fn(), readDevice, sendDevice: vi.fn() };
     const onLogout = vi.fn();
     render(<Devices onLogout={onLogout} />);
-    return { listDevices, onLogout };
+    return { listDevices, onLogout, readDevice };
 }
 
 test('mostra o nome e o tipo de cada ar-condicionado', async () => {
@@ -68,4 +77,39 @@ test('escolhe o aparelho clicado', async () => {
     fireEvent.click(await screen.findByRole('button', { name: /Sala/ }));
 
     expect(useDeviceStore.getState().selected).toEqual(device);
+});
+
+const two = {
+    ok: true,
+    devices: [
+        { id: '1', name: 'Sala', type: 'Split AC' },
+        { id: '2', name: 'Quarto', type: 'Split AC' },
+    ],
+};
+
+test('mostra quais estão ligados e desligados', async () => {
+    powered = { '1': true, '2': false };
+    monta(two);
+
+    expect((await screen.findByRole('img', { name: 'Ligado' })).closest('button')!.textContent).toContain('Sala');
+    expect(screen.getByRole('img', { name: 'Desligado' }).closest('button')!.textContent).toContain('Quarto');
+});
+
+test('não mostra a bolinha quando não dá para ler o aparelho', async () => {
+    const { readDevice } = monta(two);
+    await screen.findByText('Sala');
+    await vi.waitFor(() => expect(readDevice).toHaveBeenCalledTimes(2));
+
+    expect(screen.queryByRole('img')).toBeNull();
+});
+
+test('atualiza as bolinhas quando o painel reaparece', async () => {
+    powered = { '1': true };
+    monta(two);
+    await screen.findByRole('img', { name: 'Ligado' });
+
+    powered = { '1': false };
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    expect(await screen.findByRole('img', { name: 'Desligado' })).toBeTruthy();
 });

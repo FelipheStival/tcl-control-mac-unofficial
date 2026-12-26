@@ -4,17 +4,19 @@ import { Card } from '../components/Card';
 import { DeviceItem } from '../components/DeviceItem';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Icon } from '../components/Icon';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { useDeviceStore } from '../stores/device.store';
 import '../styles/glass.css';
 import '../styles/devices.css';
 
 export function Devices({ onLogout }: { onLogout: () => void }) {
-    const { devices, loading, error, load, select } = useDeviceStore();
+    const { devices, loading, error, load, loadPower, power, select } = useDeviceStore();
     const ready = !loading && !error;
 
     useEffect(() => {
         load();
     }, [load]);
+    useAutoRefresh(loadPower);
 
     return (
         <main className="screen devices">
@@ -47,7 +49,7 @@ export function Devices({ onLogout }: { onLogout: () => void }) {
             {ready && (
                 <ul>
                     {devices.map((device) => (
-                        <DeviceItem key={device.id} device={device} onSelect={select} />
+                        <DeviceItem key={device.id} device={device} on={power[device.id]} onSelect={select} />
                     ))}
                 </ul>
             )}

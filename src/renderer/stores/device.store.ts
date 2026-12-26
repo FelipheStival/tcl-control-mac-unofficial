@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { DeviceState } from '../../shared/interfaces/DeviceState';
 
-export const useDeviceStore = create<DeviceState>()((set) => ({
+export const useDeviceStore = create<DeviceState>()((set, get) => ({
     devices: [],
     loading: true,
     error: '',
@@ -13,5 +13,22 @@ export const useDeviceStore = create<DeviceState>()((set) => ({
             .listDevices()
             .catch(() => ({ ok: false, devices: [], error: 'Não foi possível buscar os aparelhos' }));
         set({ loading: false, devices: result.devices, error: result.error ?? '' });
+        // the names show at once; the dots arrive as each device answers
+        await get().loadPower();
+    },
+    power: {},
+    loadPower: async () => {
+        await Promise.all(
+            get().devices.map(async ({ id }) => {
+                const result = await window.ac.readDevice(id).catch(() => undefined);
+                const on = result?.state?.power;
+                set(({ power }) => {
+                    const next = { ...power };
+                    if (on === undefined) delete next[id];
+                    else next[id] = on;
+                    return { power: next };
+                });
+            }),
+        );
     },
 }));

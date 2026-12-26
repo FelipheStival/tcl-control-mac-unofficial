@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { REFRESH_MS } from '../../shared/constants/ac';
 import type { AcChanges } from '../../shared/interfaces/AcChanges';
 import type { AcState } from '../../shared/interfaces/AcState';
 import type { AcStateResult } from '../../shared/interfaces/AcStateResult';
@@ -10,6 +9,7 @@ import { FanSelector } from '../components/FanSelector';
 import { Icon } from '../components/Icon';
 import { ModeSelector } from '../components/ModeSelector';
 import { TemperatureControl } from '../components/TemperatureControl';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import '../styles/glass.css';
 import '../styles/control.css';
 
@@ -48,18 +48,14 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
 
     useEffect(() => {
         load();
-
-        // picks up changes made with the remote control or the TCL app
-        const refresh = () => {
-            if (document.visibilityState === 'visible' && !sending.current) load(true);
-        };
-        document.addEventListener('visibilitychange', refresh);
-        const timer = setInterval(refresh, REFRESH_MS);
-        return () => {
-            document.removeEventListener('visibilitychange', refresh);
-            clearInterval(timer);
-        };
     }, [load]);
+
+    // picks up changes made with the remote control or the TCL app
+    useAutoRefresh(
+        useCallback(() => {
+            if (!sending.current) load(true);
+        }, [load]),
+    );
 
     const power = state?.power ? 'Desligar' : 'Ligar';
 

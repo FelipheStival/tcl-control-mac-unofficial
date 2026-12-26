@@ -83,3 +83,16 @@
     padding: 9px;
     border-radius: 999px;
 }
+
+/* green when the unit is on, grey when it is off */
+.devices .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: GrayText;
+}
+
+.devices .dot.on {
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+}
