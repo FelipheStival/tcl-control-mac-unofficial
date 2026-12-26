@@ -32,30 +32,7 @@ body:has(.control) {
 
 .control header {
     display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.control h1 {
-    flex: 1;
-    margin: 0;
-    font-size: 17px;
-    text-align: left;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.control .status {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: GrayText;
-}
-
-.control .status.on {
-    background: #22c55e;
-    box-shadow: 0 0 8px #22c55e;
+    justify-content: flex-end;
 }
 
 .control button {
