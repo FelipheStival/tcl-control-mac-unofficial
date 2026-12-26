@@ -144,7 +144,7 @@ body:has(.control) {
     justify-content: center;
     margin: 0;
     font-size: 46px;
-    font-weight: 700;
+    font-weight: 800;
     pointer-events: none;
 }
 
