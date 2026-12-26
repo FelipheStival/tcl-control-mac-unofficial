@@ -89,7 +89,7 @@ body:has(.control) {
 }
 
 .control .primary,
-.control .modes button[aria-pressed='true'] {
+.control .options button[aria-pressed='true'] {
     color: white;
     background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 85%, white), var(--accent));
 }
@@ -183,13 +183,13 @@ body:has(.control) {
     color: var(--muted);
 }
 
-.control .modes {
+.control .options {
     display: flex;
     gap: 4px;
     padding: 5px;
 }
 
-.control .modes button {
+.control .options button {
     flex: 1;
     flex-direction: column;
     gap: 4px;
@@ -202,26 +202,15 @@ body:has(.control) {
     color: var(--muted);
 }
 
-.control .fan {
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
+.control .options.fan {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.control .fan p {
+    grid-column: 1 / -1;
+    margin: 3px 0 0;
     font-weight: 600;
-}
-
-.control .fan span {
-    flex: 1;
-    text-align: left;
-}
-
-.control .fan select {
-    min-width: 100px;
-    padding: 5px 8px;
-    color: inherit;
-    background: var(--glass);
-    border: 1px solid var(--edge);
-    border-radius: 10px;
 }
 
 .control footer {

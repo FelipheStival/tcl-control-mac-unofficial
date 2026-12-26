@@ -11,6 +11,9 @@ import '../styles/control.css';
 // same order as TCL's workMode
 const MODE_ICONS: IconName[] = ['auto', 'cool', 'dry', 'wind', 'heat'];
 const HEAT = 4;
+// same order as FAN_NAMES and GEAR_NAMES
+const FAN_ICONS: IconName[] = ['auto', 'mute', 'level1', 'level2', 'level3', 'level4', 'level5', 'turbo'];
+const GEAR_ICONS: IconName[] = ['auto', 'level1', 'level2', 'level3', 'level4', 'level5', 'level6', 'turbo'];
 
 export function Control({ device, onBack }: { device: Device; onBack: () => void }) {
     const [state, setState] = useState<AcState>();
@@ -61,6 +64,7 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
     const temperature = state?.temperature;
 
     const names = state?.sevenGears ? GEAR_NAMES : FAN_NAMES;
+    const icons = state?.sevenGears ? GEAR_ICONS : FAN_ICONS;
 
     return (
         <main className={`control ${state?.mode === HEAT ? 'heating' : ''}`}>
@@ -123,7 +127,7 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
                 )}
 
                 {state?.mode !== undefined && (
-                    <div className="glass modes">
+                    <div className="glass options" role="group" aria-label="Modo">
                         {MODE_NAMES.map((name, mode) => (
                             <button
                                 key={name}
@@ -140,21 +144,21 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
                 )}
 
                 {state?.fan !== undefined && (
-                    <label className="glass fan">
-                        <Icon name="fan" />
-                        <span>Ventilação</span>
-                        <select
-                            value={state.fan}
-                            disabled={busy}
-                            onChange={(e) => send({ fan: Number(e.target.value) })}
-                        >
-                            {names.map((name, fan) => (
-                                <option key={name} value={fan}>
-                                    {name}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                    <div className="glass options fan" role="group" aria-label="Ventilação">
+                        <p>Ventilação</p>
+                        {names.map((name, fan) => (
+                            <button
+                                key={name}
+                                type="button"
+                                disabled={busy}
+                                aria-pressed={state.fan === fan}
+                                onClick={() => send({ fan })}
+                            >
+                                <Icon name={icons[fan]!} />
+                                {name}
+                            </button>
+                        ))}
+                    </div>
                 )}
 
                 <footer>

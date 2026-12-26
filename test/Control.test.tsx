@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Control } from '../src/renderer/pages/Control';
 import type { AcStateResult } from '../src/shared/interfaces/AcStateResult';
@@ -8,6 +8,9 @@ afterEach(() => {
     cleanup();
     vi.useRealTimers();
 });
+
+const fanButton = (name: string) =>
+    within(screen.getByRole('group', { name: 'Ventilação' })).getByRole('button', { name });
 
 function monta(result: AcStateResult, sent: AcStateResult = result) {
     const sendDevice = vi.fn(async () => sent);
@@ -28,7 +31,7 @@ test('mostra o estado atual do aparelho', async () => {
     expect(screen.getByRole('button', { name: 'Desligar' })).toBeTruthy();
     expect(screen.getByText('Ambiente 27°')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Frio' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Ventilação' }).value).toBe('0');
+    expect(fanButton('Auto').getAttribute('aria-pressed')).toBe('true');
     expect(readDevice).toHaveBeenCalledWith('1');
 });
 
@@ -60,7 +63,9 @@ test.each([
 test('muda a ventilação', async () => {
     const { sendDevice } = monta(on);
 
-    fireEvent.change(await screen.findByRole('combobox', { name: 'Ventilação' }), { target: { value: '7' } });
+    await screen.findByText('23°');
+
+    fireEvent.click(fanButton('Turbo'));
 
     await vi.waitFor(() => expect(sendDevice).toHaveBeenCalledWith('1', { fan: 7 }));
 });
@@ -145,4 +150,16 @@ test('uma leitura antiga não desfaz o comando enviado depois dela', async () =>
     await act(async () => answer(on));
 
     expect(screen.getByText('24°')).toBeTruthy();
+});
+
+test('mostra as sete velocidades dos aparelhos que as têm', async () => {
+    monta({ ok: true, state: { power: true, temperature: 23, fan: 3, sevenGears: true } });
+    await screen.findByText('23°');
+
+    const names = within(screen.getByRole('group', { name: 'Ventilação' }))
+        .getAllByRole('button')
+        .map((button) => button.textContent);
+
+    expect(names).toEqual(['Auto', '1', '2', '3', '4', '5', '6', 'Turbo']);
+    expect(fanButton('3').getAttribute('aria-pressed')).toBe('true');
 });
