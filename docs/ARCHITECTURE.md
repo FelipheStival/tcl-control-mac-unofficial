@@ -22,7 +22,6 @@ tcl-control-mac/
 │   │   │   └── window.ts      janela do painel
 │   │   ├── ipc/
 │   │   │   └── ipc.ts         atende os pedidos do painel
-│   │   ├── jobs.ts            tarefas periódicas
 │   │   └── services/
 │   │       ├── session.service.ts  guarda o token
 │   │       ├── aws/                tudo que fala com a Amazon

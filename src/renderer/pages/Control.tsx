@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { FAN_NAMES, GEAR_NAMES, MAX_TEMPERATURE, MIN_TEMPERATURE, MODE_NAMES } from '../../shared/constants/ac';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { FAN_NAMES, GEAR_NAMES, MAX_TEMPERATURE, MIN_TEMPERATURE, MODE_NAMES, REFRESH_MS } from '../../shared/constants/ac';
 import type { AcChanges } from '../../shared/interfaces/AcChanges';
 import type { AcState } from '../../shared/interfaces/AcState';
 import type { AcStateResult } from '../../shared/interfaces/AcStateResult';
@@ -10,21 +10,45 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(true);
 
-    // a failed request keeps the last known state on screen
-    const run = useCallback(async (request: () => Promise<AcStateResult>) => {
-        setBusy(true);
-        setError('');
+    // only the answer to the latest request is shown
+    const latest = useRef(0);
+    const sending = useRef(false);
+
+    // quiet requests do not block the screen; a failed one keeps the last known state
+    const run = useCallback(async (request: () => Promise<AcStateResult>, quiet = false) => {
+        const id = ++latest.current;
+        if (!quiet) {
+            sending.current = true;
+            setBusy(true);
+            setError('');
+        }
         const result = await request().catch(() => ({ ok: false, state: undefined, error: undefined }));
+        if (id !== latest.current) return;
+        sending.current = false;
         if (result.state) setState(result.state);
-        if (!result.ok) setError(result.error ?? 'Não foi possível falar com o aparelho');
+        setError(result.ok ? '' : (result.error ?? 'Não foi possível falar com o aparelho'));
         setBusy(false);
     }, []);
 
-    const load = useCallback(() => run(() => window.ac.readDevice(device.id)), [run, device.id]);
+    const load = useCallback(
+        (quiet = false) => run(() => window.ac.readDevice(device.id), quiet),
+        [run, device.id],
+    );
     const send = (changes: AcChanges) => run(() => window.ac.sendDevice(device.id, changes));
 
     useEffect(() => {
         load();
+
+        // picks up changes made with the remote control or the TCL app
+        const refresh = () => {
+            if (document.visibilityState === 'visible' && !sending.current) load(true);
+        };
+        document.addEventListener('visibilitychange', refresh);
+        const timer = setInterval(refresh, REFRESH_MS);
+        return () => {
+            document.removeEventListener('visibilitychange', refresh);
+            clearInterval(timer);
+        };
     }, [load]);
 
     const temperature = state?.temperature;
@@ -96,7 +120,7 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
             <button type="button" onClick={onBack}>
                 Voltar
             </button>
-            <button type="button" onClick={load} disabled={busy}>
+            <button type="button" onClick={() => load()} disabled={busy}>
                 Atualizar
             </button>
         </main>

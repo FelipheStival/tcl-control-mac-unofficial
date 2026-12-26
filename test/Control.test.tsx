@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Control } from '../src/renderer/pages/Control';
 import type { AcStateResult } from '../src/shared/interfaces/AcStateResult';
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+});
 
 function monta(result: AcStateResult, sent: AcStateResult = result) {
     const sendDevice = vi.fn(async () => sent);
@@ -85,4 +88,61 @@ test('não passa dos limites de temperatura', async () => {
     const up = await screen.findByRole<HTMLButtonElement>('button', { name: 'Aumentar temperatura' });
 
     expect(up.disabled).toBe(true);
+});
+
+function panel(visibility: 'visible' | 'hidden') {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibility });
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+}
+
+const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+test('lê de novo quando o painel reaparece', async () => {
+    const { readDevice } = monta(on);
+    await screen.findByText('23°');
+
+    panel('hidden');
+    expect(readDevice).toHaveBeenCalledTimes(1);
+    panel('visible');
+
+    await vi.waitFor(() => expect(readDevice).toHaveBeenCalledTimes(2));
+});
+
+test('relê a cada 60 segundos só com o painel visível', async () => {
+    vi.useFakeTimers();
+    panel('visible');
+    const { readDevice } = monta(on);
+    await advance(0);
+
+    await advance(60_000);
+    expect(readDevice).toHaveBeenCalledTimes(2);
+
+    panel('hidden');
+    await advance(180_000);
+    expect(readDevice).toHaveBeenCalledTimes(2);
+});
+
+test('a leitura automática não trava os botões', async () => {
+    const { readDevice } = monta(on);
+    await screen.findByText('23°');
+    readDevice.mockReturnValue(new Promise(() => {}));
+
+    panel('visible');
+
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Atualizar' }).disabled).toBe(false);
+    expect(screen.queryByText('Lendo o aparelho…')).toBeNull();
+});
+
+test('uma leitura antiga não desfaz o comando enviado depois dela', async () => {
+    const { readDevice } = monta(on, { ok: true, state: { ...on.state, temperature: 24 } });
+    await screen.findByText('23°');
+    let answer!: (result: AcStateResult) => void;
+    readDevice.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    panel('visible');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aumentar temperatura' }));
+    await screen.findByText('24°');
+    await act(async () => answer(on));
+
+    expect(screen.getByText('24°')).toBeTruthy();
 });

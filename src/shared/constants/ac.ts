@@ -9,3 +9,6 @@ export const FAN_NAMES = ['Auto', 'Mudo', 'Baixo', 'Médio-', 'Médio', 'Médio+
 
 /** For units with seven fan gears; position is the value of windSpeed7Gear. */
 export const GEAR_NAMES = ['Auto', '1', '2', '3', '4', '5', '6', 'Turbo'];
+
+/** How often the open panel reads the device again. */
+export const REFRESH_MS = 60_000;
