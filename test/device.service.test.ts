@@ -58,3 +58,82 @@ test('informa quando a resposta não traz a lista', async () => {
         'A TCL respondeu algo inesperado',
     );
 });
+
+const credentials = { accessKeyId: 'AKID', secretKey: 'SECRET', sessionToken: 'SESSION' };
+const reported = { powerSwitch: 1, targetTemperature: 23, currentTemperature: 27, workMode: 1, windSpeed: 0 };
+
+function monta(state: object, status = 200) {
+    const fake = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ state }), { status }));
+    const aws = { getCredentials: vi.fn(async () => credentials), sign: vi.fn(() => 'ASSINADO') };
+    return { fake, aws, service: new DeviceService(fake, aws) };
+}
+
+test('lê o estado do aparelho com um pedido assinado', async () => {
+    const { fake, aws, service } = monta({ reported });
+
+    await expect(service.read(cloud, 'DEV123')).resolves.toEqual({
+        power: true,
+        temperature: 23,
+        roomTemperature: 27,
+        mode: 1,
+        fan: 'Auto',
+    });
+
+    const [url, options] = fake.mock.calls[0]!;
+    const headers = options!.headers as Record<string, string>;
+    expect(url).toBe('https://data-ats.iot.eu-central-1.amazonaws.com/things/DEV123/shadow');
+    expect(options!.method).toBe('GET');
+    expect(headers.Authorization).toBe('ASSINADO');
+    expect(headers['x-amz-security-token']).toBe('SESSION');
+    expect(headers['x-amz-date']).toMatch(/^\d{8}T\d{6}Z$/);
+    expect(aws.sign).toHaveBeenCalledWith(
+        expect.objectContaining({ method: 'GET', path: '/things/DEV123/shadow', body: '', service: 'iotdata' }),
+    );
+});
+
+test('o que foi pedido e ainda não confirmado vale mais que o informado', async () => {
+    const { service } = monta({ reported, delta: { targetTemperature: 20, powerSwitch: 0 } });
+
+    await expect(service.read(cloud, 'DEV123')).resolves.toMatchObject({ temperature: 20, power: false });
+});
+
+test.each([
+    [{ windSpeed: 2, silenceSwitch: 1 }, 'Mudo'],
+    [{ windSpeed: 6, turbo: 1 }, 'Turbo'],
+    [{ windSpeed: 6 }, 'Alto'],
+    [{ windSpeed7Gear: 3 }, '3'],
+    [{}, undefined],
+])('traduz a ventilação %j', async (wind, name) => {
+    const { service } = monta({ reported: wind });
+
+    expect((await service.read(cloud, 'DEV123')).fan).toBe(name);
+});
+
+test('avisa quando a Amazon nega o acesso ao aparelho', async () => {
+    const { service } = monta({}, 403);
+
+    await expect(service.read(cloud, 'DEV123')).rejects.toThrow('Aparelho incompatível ou sem acesso');
+});
+
+test('envia só o que o aparelho tem, assinando o mesmo corpo que vai no pedido', async () => {
+    const { fake, aws, service } = monta({ reported: { powerSwitch: 0, targetTemperature: 23 } });
+
+    await service.send(cloud, 'DEV123', { power: true, temperature: 22, mode: 1 });
+
+    const [url, options] = fake.mock.calls[1]!;
+    const body = JSON.parse(String(options!.body));
+    expect(url).toBe(
+        'https://data-ats.iot.eu-central-1.amazonaws.com/topics/%24aws%2Fthings%2FDEV123%2Fshadow%2Fupdate?qos=1',
+    );
+    expect(options!.method).toBe('POST');
+    expect(body.state.desired).toEqual({ powerSwitch: 1, targetTemperature: 22 });
+    expect(body.clientToken).toMatch(/^mobile_\d+$/);
+    expect(aws.sign).toHaveBeenLastCalledWith(expect.objectContaining({ body: options!.body, query: 'qos=1' }));
+});
+
+test.each([15, 32, 22.5])('não envia temperatura inválida: %s', async (temperature) => {
+    const { fake, service } = monta({ reported });
+
+    await expect(service.send(cloud, 'DEV123', { temperature })).rejects.toThrow('entre 16 e 31');
+    expect(fake).not.toHaveBeenCalled();
+});
