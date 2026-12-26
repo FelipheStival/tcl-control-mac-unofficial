@@ -115,7 +115,8 @@
 }
 
 .screen.devices li.removable button.device {
-    padding-right: 54px;
+    /* room for the trash, with a gap after the status dot */
+    padding-right: 62px;
 }
 
 .screen.devices button.trash {

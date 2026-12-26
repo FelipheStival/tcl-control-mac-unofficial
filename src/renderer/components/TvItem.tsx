@@ -13,9 +13,11 @@ export function TvItem({ tv, onSelect, onRemove }: TvItemProps) {
                     <strong>{tv.name}</strong>
                     <small>Google TV</small>
                 </span>
-                <span className="chevron">
-                    <Icon name="next" />
-                </span>
+                {!onRemove && (
+                    <span className="chevron">
+                        <Icon name="next" />
+                    </span>
+                )}
             </Button>
             {onRemove && (
                 <Button

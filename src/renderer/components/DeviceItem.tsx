@@ -16,9 +16,11 @@ export function DeviceItem({ device, on, onSelect, onRemove }: DeviceItemProps) 
                 {on !== undefined && (
                     <span className={on ? 'dot on' : 'dot'} role="img" aria-label={on ? 'Ligado' : 'Desligado'} />
                 )}
-                <span className="chevron">
-                    <Icon name="next" />
-                </span>
+                {!onRemove && (
+                    <span className="chevron">
+                        <Icon name="next" />
+                    </span>
+                )}
             </Button>
             {onRemove && (
                 <Button
