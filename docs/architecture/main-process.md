@@ -12,6 +12,7 @@ src/main/
 │   └── tv.ipc.ts           pedidos da TV
 └── services/
     ├── account.service.ts      entrar e sair da conta
+    ├── log.service.ts          grava os logs em arquivo
     ├── session.service.ts      guarda o token
     ├── storage.service.ts      arquivo criptografado
     ├── device/                 o que se faz com cada aparelho
@@ -31,6 +32,8 @@ src/main/
 - Service é um trabalho reaproveitável, com ou sem requisição.
 - É uma classe, com a classe e cada método documentados em JSDoc (`/** ... */`), em inglês.
 - Recebe o que usa pelo construtor. O `main.ts` monta tudo, e os testes passam versões de mentira.
+
+Para registrar algo, use o pacote `log` com o assunto (`log.get('tv').error(...)`). O `LogService` grava. **Nunca registre senha, token, certificado ou chave**: o service esconde os formatos conhecidos, mas é só uma segunda proteção.
 
 ## 3. Direção das dependências
 

@@ -38,7 +38,7 @@ function start(): void {
         new TvService(new StorageService(file(TV_FILE), safeStorage), new StorageService(file(TV_LIST_FILE), safeStorage)),
     );
 
-    tray = createTray(new PanelWindow());
+    tray = createTray(new PanelWindow(), app.getPath('logs'));
 }
 
 if (app.requestSingleInstanceLock()) {
