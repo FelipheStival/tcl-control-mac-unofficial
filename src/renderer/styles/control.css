@@ -217,7 +217,12 @@ body:has(.control) {
     display: flex;
     gap: 4px;
     overflow-x: auto;
-    scroll-snap-type: x proximity;
+    cursor: grab;
+    user-select: none;
+}
+
+.control .scroller:active {
+    cursor: grabbing;
 }
 
 .control .scroller::-webkit-scrollbar {
@@ -226,7 +231,6 @@ body:has(.control) {
 
 .control .options .scroller button {
     flex: 0 0 62px;
-    scroll-snap-align: start;
 }
 
 .control footer {
