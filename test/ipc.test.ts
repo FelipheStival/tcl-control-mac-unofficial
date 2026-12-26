@@ -81,7 +81,7 @@ test('pede login quando não há sessão salva', async () => {
     const { sessions, cloud, chama } = monta();
     sessions.load.mockResolvedValue(null);
 
-    await expect(chama(DEVICES_SEARCH_CHANNEL)).resolves.toEqual({ ok: false, devices: [], error: 'Entre na sua conta de novo' });
+    await expect(chama(DEVICES_SEARCH_CHANNEL)).resolves.toEqual({ ok: false, devices: [], error: 'Entre na sua conta de novo', expired: true });
     expect(cloud.connect).not.toHaveBeenCalled();
 });
 
@@ -178,13 +178,32 @@ test('a busca traz da nuvem só os que ainda não estão na lista', async () => 
     await expect(chama(DEVICES_SEARCH_CHANNEL)).resolves.toEqual({ ok: true, devices: [other] });
 });
 
-test('entrar ou sair apaga a lista guardada', async () => {
+test('sair apaga a lista guardada, mas entrar de novo na mesma conta não', async () => {
     const { saved, pede, chama } = monta();
 
     await pede(input);
-    await chama(LOGOUT_CHANNEL);
+    expect(saved.clear).not.toHaveBeenCalled();
 
-    expect(saved.clear).toHaveBeenCalledTimes(2);
+    await chama(LOGOUT_CHANNEL);
+    expect(saved.clear).toHaveBeenCalledTimes(1);
+});
+
+test('entrar em outra conta apaga a lista guardada', async () => {
+    const { auth, saved, pede } = monta();
+    auth.login.mockResolvedValue({ user: 'outra', token: 't' });
+
+    await pede(input);
+
+    expect(saved.clear).toHaveBeenCalled();
+});
+
+test('avisa que a sessão venceu na leitura e na busca', async () => {
+    const { cloud, chama } = monta();
+    cloud.connect.mockRejectedValue(new Error('Sua sessão expirou. Entre de novo'));
+    const error = 'Sua sessão expirou. Entre de novo';
+
+    await expect(chama(READ_CHANNEL, '1')).resolves.toEqual({ ok: false, error, expired: true });
+    await expect(chama(DEVICES_SEARCH_CHANNEL)).resolves.toEqual({ ok: false, devices: [], error, expired: true });
 });
 
 test('remove da lista só o aparelho pedido', async () => {

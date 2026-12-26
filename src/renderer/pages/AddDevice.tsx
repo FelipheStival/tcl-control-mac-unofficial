@@ -7,6 +7,7 @@ import { DeviceItem } from '../components/DeviceItem';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Icon } from '../components/Icon';
+import { SessionExpired } from '../components/SessionExpired';
 import { Spinner } from '../components/Spinner';
 import { TvItem } from '../components/TvItem';
 import '../styles/glass.css';
@@ -17,6 +18,7 @@ export function AddDevice({ onBack }: { onBack: () => void }) {
     const [tvs, setTvs] = useState<Tv[]>([]);
     const [error, setError] = useState('');
     const [searching, setSearching] = useState(true);
+    const [expired, setExpired] = useState(false);
     const [chosen, setChosen] = useState<{ name: string; add: () => Promise<void> }>();
 
     const search = useCallback(async () => {
@@ -27,6 +29,7 @@ export function AddDevice({ onBack }: { onBack: () => void }) {
             window.ac.searchDevices().then((result) => {
                 setDevices(result.devices);
                 setError(result.error ?? '');
+                setExpired(result.expired === true);
             }),
             window.tv.discover().then(setTvs),
         ]);
@@ -47,7 +50,7 @@ export function AddDevice({ onBack }: { onBack: () => void }) {
         }
     }
 
-    const nothing = !searching && !error && devices.length === 0 && tvs.length === 0;
+    const nothing = !searching && !error && !expired && devices.length === 0 && tvs.length === 0;
     const again = (
         <Button className="again" onClick={search}>
             Buscar de novo
@@ -63,7 +66,7 @@ export function AddDevice({ onBack }: { onBack: () => void }) {
                 </Button>
             </header>
 
-            <ErrorMessage>{error}</ErrorMessage>
+            {!expired && <ErrorMessage>{error}</ErrorMessage>}
             <ul>
                 {devices.map((device) => (
                     <DeviceItem
@@ -79,7 +82,8 @@ export function AddDevice({ onBack }: { onBack: () => void }) {
 
             {searching && <Spinner label="Procurando aparelhos" />}
             {nothing && <EmptyState message="Nenhum aparelho novo encontrado">{again}</EmptyState>}
-            {!searching && !nothing && again}
+            {!searching && !nothing && !expired && again}
+            {!searching && expired && <SessionExpired />}
 
             {chosen && (
                 <ConfirmDialog

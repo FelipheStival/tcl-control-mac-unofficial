@@ -42,3 +42,10 @@ test('não envia o token para um endereço que não seja https', async () => {
     await expect(new CloudService(fake).connect(session)).rejects.toThrow('Não foi possível conectar à sua conta');
     expect(fake).toHaveBeenCalledTimes(1);
 });
+
+test('um 401 da TCL também é sessão vencida', async () => {
+    const fake = vi.fn<typeof fetch>(async () => new Response('{}', { status: 401 }));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(new CloudService(fake).connect(session)).rejects.toThrow('Sua sessão expirou. Entre de novo');
+});

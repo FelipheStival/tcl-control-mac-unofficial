@@ -11,6 +11,10 @@ export const useAuthStore = create<AuthState>()((set) => ({
         const connected = await window.ac.hasSession().catch(() => false);
         set({ connected, checking: false });
     },
+    expire: () => {
+        useDeviceStore.getState().select(null);
+        set({ connected: false });
+    },
     logout: async () => {
         await window.ac.logout();
         // the next account must not see these devices

@@ -1,3 +1,4 @@
+import { SESSION_EXPIRED } from '../../../shared/constants/errors';
 import { APP_ID, CLOUD_URLS_URL, TCL_HEADERS } from '../../../shared/constants/tcl';
 import type { CloudSession } from '../../../shared/interfaces/CloudSession';
 import type { Session } from '../../../shared/interfaces/Session';
@@ -24,6 +25,21 @@ export class CloudService {
      * @throws Error if the session expired or TCL cannot be reached
      */
     async connect(session: Session): Promise<CloudSession> {
+        try {
+            return await this.access(session);
+        } catch (error) {
+            if (error instanceof Error && error.cause === 401) {
+                throw new Error(SESSION_EXPIRED);
+            }
+            throw error;
+        }
+    }
+
+    /**
+     * @param session user and token returned by the sign-in
+     * @returns addresses, region and tokens
+     */
+    private async access(session: Session): Promise<CloudSession> {
         const urls = await this.http.post(
             CLOUD_URLS_URL,
             { ssoId: session.user, ssoToken: session.token },
@@ -43,7 +59,7 @@ export class CloudService {
         const saasToken = tokens.data?.saas_token ?? tokens.data?.saasToken;
         const cognitoToken = tokens.data?.cognito_token ?? tokens.data?.cognitoToken;
         if (!saasToken || !cognitoToken) {
-            throw new Error('Sua sessão expirou. Entre de novo');
+            throw new Error(SESSION_EXPIRED);
         }
 
         return { cloudUrl, deviceUrl, region, saasToken, cognitoToken };

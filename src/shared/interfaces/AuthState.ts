@@ -4,4 +4,6 @@ export interface AuthState {
     setConnected(connected: boolean): void;
     restore(): Promise<void>;
     logout(): Promise<void>;
+    // back to the sign-in, keeping what was saved
+    expire(): void;
 }

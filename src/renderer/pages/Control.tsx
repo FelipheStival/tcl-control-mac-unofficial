@@ -9,6 +9,7 @@ import { ErrorMessage } from '../components/ErrorMessage';
 import { FanSelector } from '../components/FanSelector';
 import { Icon } from '../components/Icon';
 import { ModeSelector } from '../components/ModeSelector';
+import { SessionExpired } from '../components/SessionExpired';
 import { Spinner } from '../components/Spinner';
 import { TemperatureControl } from '../components/TemperatureControl';
 import { useAutoRefresh } from '../hooks/useAutoRefresh';
@@ -21,6 +22,7 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
     const [state, setState] = useState<AcState>();
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(true);
+    const [expired, setExpired] = useState(false);
 
     // only the answer to the latest request is shown
     const latest = useRef(0);
@@ -34,10 +36,11 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
             setBusy(true);
             setError('');
         }
-        const result = await request().catch(() => ({ ok: false, state: undefined, error: undefined }));
+        const result: AcStateResult = await request().catch(() => ({ ok: false }));
         if (id !== latest.current) return;
         sending.current = false;
         if (result.state) setState(result.state);
+        setExpired(result.expired === true);
         setError(result.ok ? '' : (result.error ?? 'Não foi possível falar com o aparelho'));
         setBusy(false);
     }, []);
@@ -85,35 +88,41 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
                     </div>
                 </header>
 
-                {/* with nothing read yet there is only the warning; later errors stay above the controls */}
-                {state ? (
-                    <ErrorMessage>{error}</ErrorMessage>
+                {expired ? (
+                    <SessionExpired />
                 ) : (
-                    error && !busy && <ConnectionError message={error} onRetry={() => load()} />
-                )}
-                {!state && busy && <Spinner label="Lendo o aparelho" />}
+                    <>
+                        {/* with nothing read yet there is only the warning; later errors stay above the controls */}
+                        {state ? (
+                            <ErrorMessage>{error}</ErrorMessage>
+                        ) : (
+                            error && !busy && <ConnectionError message={error} onRetry={() => load()} />
+                        )}
+                        {!state && busy && <Spinner label="Lendo o aparelho" />}
 
-                {state?.temperature !== undefined && (
-                    <TemperatureControl
-                        temperature={state.temperature}
-                        roomTemperature={state.roomTemperature}
-                        active={state.power === true}
-                        disabled={busy}
-                        onChange={(temperature) => send({ temperature })}
-                    />
-                )}
+                        {state?.temperature !== undefined && (
+                            <TemperatureControl
+                                temperature={state.temperature}
+                                roomTemperature={state.roomTemperature}
+                                active={state.power === true}
+                                disabled={busy}
+                                onChange={(temperature) => send({ temperature })}
+                            />
+                        )}
 
-                {state?.mode !== undefined && (
-                    <ModeSelector mode={state.mode} disabled={busy} onChange={(mode) => send({ mode })} />
-                )}
+                        {state?.mode !== undefined && (
+                            <ModeSelector mode={state.mode} disabled={busy} onChange={(mode) => send({ mode })} />
+                        )}
 
-                {state?.fan !== undefined && (
-                    <FanSelector
-                        fan={state.fan}
-                        sevenGears={state.sevenGears === true}
-                        disabled={busy}
-                        onChange={(fan) => send({ fan })}
-                    />
+                        {state?.fan !== undefined && (
+                            <FanSelector
+                                fan={state.fan}
+                                sevenGears={state.sevenGears === true}
+                                disabled={busy}
+                                onChange={(fan) => send({ fan })}
+                            />
+                        )}
+                    </>
                 )}
             </section>
         </main>

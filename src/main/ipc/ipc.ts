@@ -1,5 +1,6 @@
 import type { IpcMain } from 'electron';
 import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, DEVICES_ADD_CHANNEL, DEVICES_SEARCH_CHANNEL, DEVICES_REMOVE_CHANNEL } from '../../shared/constants/ipc';
+import { NOT_SIGNED_IN, SESSION_EXPIRED } from '../../shared/constants/errors';
 import type { AcChanges } from '../../shared/interfaces/AcChanges';
 import type { AcState } from '../../shared/interfaces/AcState';
 import type { AcStateResult } from '../../shared/interfaces/AcStateResult';
@@ -46,17 +47,23 @@ export function registerIpc(
         }
         const session = await sessions.load();
         if (!session) {
-            throw new Error('Entre na sua conta de novo');
+            throw new Error(NOT_SIGNED_IN);
         }
         access = await cloud.connect(session);
         return action(access);
+    }
+
+    function failure(error: unknown) {
+        const message = error instanceof Error ? error.message : 'Algo deu errado. Tente de novo';
+        const expired = message === SESSION_EXPIRED || message === NOT_SIGNED_IN;
+        return { ok: false, error: message, ...(expired && { expired }) };
     }
 
     async function stateResult(action: (access: CloudSession) => Promise<AcState>): Promise<AcStateResult> {
         try {
             return { ok: true, state: await withCloud(action) };
         } catch (error) {
-            return { ok: false, error: error instanceof Error ? error.message : 'Algo deu errado. Tente de novo' };
+            return failure(error);
         }
     }
 
@@ -67,9 +74,12 @@ export function registerIpc(
         }
         access = undefined;
         try {
-            // it may be another account
-            await saved.clear();
-            await sessions.save(await auth.login(input));
+            const session = await auth.login(input);
+            // the list belongs to an account: signing in again to the same one keeps it
+            if ((await sessions.load())?.user !== session.user) {
+                await saved.clear();
+            }
+            await sessions.save(session);
             return { ok: true };
         } catch (error) {
             return { ok: false, error: error instanceof Error ? error.message : 'Algo deu errado. Tente de novo' };
@@ -94,7 +104,7 @@ export function registerIpc(
             const known = new Set((await added()).map((device) => device.id));
             return { ok: true, devices: found.filter((device) => !known.has(device.id)) };
         } catch (error) {
-            return { ok: false, devices: [], error: error instanceof Error ? error.message : 'Algo deu errado. Tente de novo' };
+            return { ...failure(error), devices: [] };
         }
     });
 
