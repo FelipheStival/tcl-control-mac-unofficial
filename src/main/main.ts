@@ -1,6 +1,6 @@
 import { app, ipcMain, safeStorage, type Tray } from 'electron';
 import { join } from 'node:path';
-import { FILES_DIR, SESSION_FILE } from '../shared/constants/storage';
+import { FILES_DIR, SESSION_FILE } from '../shared/constants/files';
 import { registerIpc } from './ipc/ipc';
 import { AuthService } from './services/auth.service';
 import { SessionService } from './services/session.service';
