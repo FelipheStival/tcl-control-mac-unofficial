@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { FAN_NAMES, GEAR_NAMES, MAX_TEMPERATURE, MIN_TEMPERATURE } from '../../../shared/constants/ac';
+import { FAN_NAMES, MAX_TEMPERATURE, MIN_TEMPERATURE, MODE_NAMES } from '../../../shared/constants/ac';
 import { TCL_HEADERS } from '../../../shared/constants/tcl';
 import type { AcChanges } from '../../../shared/interfaces/AcChanges';
 import type { AcState } from '../../../shared/interfaces/AcState';
@@ -63,16 +63,22 @@ export class DeviceService {
      *
      * @param cloud access returned by CloudService
      * @param deviceId id of the device
-     * @param changes power, temperature and/or mode
-     * @throws Error if the temperature is invalid or the cloud refuses
+     * @param changes power, temperature, mode and/or fan level
+     * @returns the state as it will be once the device applies the changes
+     * @throws Error if a value is invalid or the cloud refuses
      */
-    async send(cloud: CloudSession, deviceId: string, changes: AcChanges): Promise<void> {
-        const { power, temperature, mode } = changes;
+    async send(cloud: CloudSession, deviceId: string, changes: AcChanges): Promise<AcState> {
+        const { power, temperature, mode, fan } = changes;
         if (
             temperature !== undefined &&
             (!Number.isInteger(temperature) || temperature < MIN_TEMPERATURE || temperature > MAX_TEMPERATURE)
         ) {
             throw new Error(`A temperatura deve ficar entre ${MIN_TEMPERATURE} e ${MAX_TEMPERATURE} graus`);
+        }
+
+        const unknown = (value: number | undefined, names: string[]) => value !== undefined && !(value in names);
+        if (unknown(mode, MODE_NAMES) || unknown(fan, FAN_NAMES)) {
+            throw new Error('Valor inválido para o aparelho');
         }
 
         const current = await this.readProperties(cloud, deviceId);
@@ -85,6 +91,9 @@ export class DeviceService {
             // like the official app, a new mode drops turbo and eco; drying uses low fan
             Object.assign(wanted, { turbo: 0, ECO: 0, windSpeed: mode === 2 ? 2 : 0 });
         }
+        if (fan !== undefined) {
+            Object.assign(wanted, this.fanProperties(fan, current));
+        }
         const desired = Object.fromEntries(
             Object.entries(wanted).filter(([name, value]) => value !== undefined && name in current),
         );
@@ -94,6 +103,7 @@ export class DeviceService {
             state: { desired },
             clientToken: `mobile_${Math.floor(Date.now() / 1000)}`,
         });
+        return this.toState({ ...current, ...(desired as Record<string, number>) });
     }
 
     /**
@@ -157,30 +167,48 @@ export class DeviceService {
             temperature: p.targetTemperature,
             roomTemperature: p.currentTemperature,
             mode: p.workMode,
-            fan: this.fanName(p),
+            fan: this.fanLevel(p),
+            sevenGears: p.windSpeed7Gear !== undefined,
         };
     }
 
     /**
      * @param p TCL's properties
-     * @returns the fan speed as shown to the user, if the device has one
+     * @returns the fan level (0 is auto, 7 is turbo), if the device has one
      */
-    private fanName(p: Record<string, number>): string | undefined {
-        if (p.windSpeed7Gear !== undefined) return GEAR_NAMES[p.windSpeed7Gear];
+    private fanLevel(p: Record<string, number>): number | undefined {
+        if (p.windSpeed7Gear !== undefined) return p.windSpeed7Gear;
         switch (p.windSpeed) {
             case 0:
-                return FAN_NAMES[0];
+                return 0;
             case 2:
-                return FAN_NAMES[p.silenceSwitch === 1 ? 1 : 2];
+                return p.silenceSwitch === 1 ? 1 : 2;
             case 3:
             case 4:
             case 5:
-                return FAN_NAMES[p.windSpeed];
+                return p.windSpeed;
             case 6:
-                return FAN_NAMES[p.turbo === 1 ? 7 : 6];
+                return p.turbo === 1 ? 7 : 6;
             default:
                 return undefined;
         }
+    }
+
+    /**
+     * @param fan level chosen by the user
+     * @param current TCL's properties, which tell the kind of fan the device has
+     * @returns the properties that set that level
+     */
+    private fanProperties(fan: number, current: Record<string, number>): Record<string, number> {
+        if (current.windSpeed7Gear !== undefined) {
+            return { windSpeed7Gear: fan, windSpeedAutoSwitch: Number(fan === 0) };
+        }
+        return {
+            windSpeed: [0, 2, 2, 3, 4, 5, 6, 6][fan]!,
+            turbo: Number(fan === 7),
+            silenceSwitch: Number(fan === 1),
+            highTemperatureWind: 0,
+        };
     }
 
     /**

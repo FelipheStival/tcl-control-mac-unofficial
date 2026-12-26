@@ -17,7 +17,7 @@ function monta(result: AcStateResult) {
 test('mostra o estado atual do aparelho', async () => {
     const { readDevice } = monta({
         ok: true,
-        state: { power: true, temperature: 23, roomTemperature: 27, mode: 1, fan: 'Auto' },
+        state: { power: true, temperature: 23, roomTemperature: 27, mode: 1, fan: 0 },
     });
 
     expect(await screen.findByText('23°')).toBeTruthy();

@@ -3,5 +3,6 @@ export interface AcState {
     temperature?: number;
     roomTemperature?: number;
     mode?: number;
-    fan?: string;
+    fan?: number;
+    sevenGears?: boolean;
 }

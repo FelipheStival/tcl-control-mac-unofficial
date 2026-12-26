@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { MODE_NAMES } from '../../shared/constants/ac';
+import { FAN_NAMES, GEAR_NAMES, MODE_NAMES } from '../../shared/constants/ac';
 import type { AcStateResult } from '../../shared/interfaces/AcStateResult';
 import type { Device } from '../../shared/interfaces/Device';
 
@@ -33,7 +33,7 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
                     {state.temperature !== undefined && <p className="temperature">{state.temperature}°</p>}
                     {state.roomTemperature !== undefined && <p>Ambiente {state.roomTemperature}°</p>}
                     {state.mode !== undefined && <p>{MODE_NAMES[state.mode]}</p>}
-                    {state.fan && <p>Ventilação {state.fan}</p>}
+                    {state.fan !== undefined && <p>Ventilação {(state.sevenGears ? GEAR_NAMES : FAN_NAMES)[state.fan]}</p>}
                 </>
             )}
             <button type="button" onClick={onBack}>

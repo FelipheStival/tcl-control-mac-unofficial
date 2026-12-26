@@ -76,7 +76,8 @@ test('lê o estado do aparelho com um pedido assinado', async () => {
         temperature: 23,
         roomTemperature: 27,
         mode: 1,
-        fan: 'Auto',
+        fan: 0,
+        sevenGears: false,
     });
 
     const [url, options] = fake.mock.calls[0]!;
@@ -98,15 +99,15 @@ test('o que foi pedido e ainda não confirmado vale mais que o informado', async
 });
 
 test.each([
-    [{ windSpeed: 2, silenceSwitch: 1 }, 'Mudo'],
-    [{ windSpeed: 6, turbo: 1 }, 'Turbo'],
-    [{ windSpeed: 6 }, 'Alto'],
-    [{ windSpeed7Gear: 3 }, '3'],
+    [{ windSpeed: 2, silenceSwitch: 1 }, 1],
+    [{ windSpeed: 6, turbo: 1 }, 7],
+    [{ windSpeed: 6 }, 6],
+    [{ windSpeed7Gear: 3 }, 3],
     [{}, undefined],
-])('traduz a ventilação %j', async (wind, name) => {
+])('traduz a ventilação %j', async (wind, level) => {
     const { service } = monta({ reported: wind });
 
-    expect((await service.read(cloud, 'DEV123')).fan).toBe(name);
+    expect((await service.read(cloud, 'DEV123')).fan).toBe(level);
 });
 
 test('avisa quando a Amazon nega o acesso ao aparelho', async () => {
@@ -135,5 +136,44 @@ test.each([15, 32, 22.5])('não envia temperatura inválida: %s', async (tempera
     const { fake, service } = monta({ reported });
 
     await expect(service.send(cloud, 'DEV123', { temperature })).rejects.toThrow('entre 16 e 31');
+    expect(fake).not.toHaveBeenCalled();
+});
+
+const sent = (fake: ReturnType<typeof monta>['fake']) => JSON.parse(String(fake.mock.calls[1]![1]!.body)).state.desired;
+
+test.each([
+    [1, { windSpeed: 2, turbo: 0, silenceSwitch: 1 }],
+    [4, { windSpeed: 4, turbo: 0, silenceSwitch: 0 }],
+    [7, { windSpeed: 6, turbo: 1, silenceSwitch: 0 }],
+])('muda a ventilação para o nível %s', async (fan, desired) => {
+    const { fake, service } = monta({ reported: { windSpeed: 0, turbo: 0, silenceSwitch: 0 } });
+
+    await service.send(cloud, 'DEV123', { fan });
+
+    expect(sent(fake)).toEqual(desired);
+});
+
+test('usa as sete velocidades quando o aparelho tem', async () => {
+    const { fake, service } = monta({ reported: { windSpeed7Gear: 2, windSpeedAutoSwitch: 0 } });
+
+    await service.send(cloud, 'DEV123', { fan: 0 });
+
+    expect(sent(fake)).toEqual({ windSpeed7Gear: 0, windSpeedAutoSwitch: 1 });
+});
+
+test('devolve o estado como ficará, sem precisar ler de novo', async () => {
+    const { fake, service } = monta({ reported });
+
+    await expect(service.send(cloud, 'DEV123', { temperature: 20 })).resolves.toMatchObject({
+        temperature: 20,
+        power: true,
+    });
+    expect(fake).toHaveBeenCalledTimes(2);
+});
+
+test.each([{ mode: 9 }, { fan: 8 }, { fan: -1 }])('não envia valor desconhecido: %j', async (changes) => {
+    const { fake, service } = monta({ reported });
+
+    await expect(service.send(cloud, 'DEV123', changes)).rejects.toThrow('Valor inválido');
     expect(fake).not.toHaveBeenCalled();
 });
