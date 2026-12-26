@@ -26,7 +26,10 @@ export class AuthService {
             throw new Error(`Erro da TCL: HTTP ${response.status}`);
         }
 
-        const data = await response.json();
+        const data = await response.json().catch(() => null);
+        if (!data) {
+            throw new Error('A TCL respondeu algo inesperado');
+        }
         if (data.status !== 1) {
             throw new Error(`Login recusado (status ${data.status}) ${data.msg ?? data.message ?? ''}`.trim());
         }

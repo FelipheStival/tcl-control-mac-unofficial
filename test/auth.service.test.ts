@@ -51,3 +51,9 @@ test('informa quando não há rede', async () => {
 
     await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('Sem conexão com a TCL');
 });
+
+test.each(['<html>em manutenção</html>', '', 'null'])('informa quando a resposta não é o JSON esperado: %j', async (body) => {
+    const fetchFalso = vi.fn<typeof fetch>(async () => new Response(body));
+
+    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('A TCL respondeu algo inesperado');
+});
