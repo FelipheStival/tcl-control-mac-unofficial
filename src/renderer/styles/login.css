@@ -78,7 +78,7 @@
     border: 0;
     outline: none;
     background: transparent;
-    color: light-dark(black, white);
+    color: light-dark(var(--color-textLight), white);
 }
 
 .screen.login button.eye {

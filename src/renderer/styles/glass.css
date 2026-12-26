@@ -3,7 +3,7 @@
     --accent: var(--color-primary);
     --glass: light-dark(rgb(255 255 255 / 45%), rgb(255 255 255 / 6%));
     --edge: light-dark(rgb(15 23 42 / 12%), rgb(255 255 255 / 14%));
-    --muted: light-dark(rgb(0 0 0 / 55%), rgb(255 255 255 / 62%));
+    --muted: light-dark(var(--color-mutedLight), rgb(255 255 255 / 62%));
 }
 
 body:has(.screen) {
@@ -151,7 +151,7 @@ body:has(.screen) {
 }
 
 .screen .state button {
-    color: light-dark(black, white);
+    color: light-dark(var(--color-textLight), white);
     padding: 9px 18px;
     border-radius: 999px;
 }

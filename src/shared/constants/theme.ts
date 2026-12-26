@@ -10,4 +10,8 @@ export const THEME = {
     success: '#22c55e',
     /** error messages */
     danger: '#ff5a5f',
+    /** text and icons in the light theme only */
+    textLight: '#c24a58',
+    /** secondary text in the light theme only */
+    mutedLight: '#c24a58b8',
 };

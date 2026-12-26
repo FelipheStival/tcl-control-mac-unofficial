@@ -1,5 +1,7 @@
 :root {
     color-scheme: light dark;
+    /* the light theme writes in red; the dark one keeps the system colour */
+    color: light-dark(var(--color-textLight), CanvasText);
     font-family: -apple-system, sans-serif;
     font-size: 13px;
     font-weight: 500;
