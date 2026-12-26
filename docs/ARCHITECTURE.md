@@ -24,12 +24,14 @@ tcl-control-mac/
 │   │   │   └── ipc.ts         atende os pedidos do painel
 │   │   ├── jobs.ts            tarefas periódicas
 │   │   └── services/
-│   │       ├── auth.service.ts     login na TCL
 │   │       ├── session.service.ts  guarda o token
-│   │       ├── device.service.ts   lista e comanda o ar
-│   │       └── tcl/
-│   │           ├── shadow.ts  lê e envia comandos
-│   │           └── sigv4.ts   assinatura da Amazon
+│   │       └── tcl/                tudo que fala com a TCL
+│   │           ├── auth.service.ts    login
+│   │           ├── cloud.service.ts   endereços e tokens da nuvem
+│   │           ├── device.service.ts  lista os aparelhos
+│   │           ├── http.ts            pedidos para a TCL
+│   │           ├── shadow.ts          lê e envia comandos
+│   │           └── sigv4.ts           assinatura da Amazon
 │   ├── preload/
 │   │   └── preload.ts         ponte (window.ac)
 │   ├── renderer/              interface do painel (React)
@@ -62,7 +64,7 @@ renderer → preload → ipc.ts → services → nuvem da TCL → ar-condicionad
 - `shared/` não tem segredo nem acesso à internet.
 - O que precisa funcionar com o painel fechado fica em `main/`.
 - Cada interface fica no seu próprio arquivo, com o mesmo nome dela (`LoginInput.ts`).
-- Todo service fica em `main/services/` com o nome `assunto.service.ts`.
+- Todo service fica em `main/services/` (os da TCL em `services/tcl/`) com o nome `assunto.service.ts`.
 - Todo service é uma classe (`AuthService`), com a classe e cada método documentados em JSDoc (`/** ... */`), em inglês.
 
 ## Dados do usuário
