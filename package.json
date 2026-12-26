@@ -25,10 +25,16 @@
         "vitest": "^5.1.2"
     },
     "dependencies": {
+        "@kud/androidtv-remote": "^0.1.2",
+        "bonjour-service": "^1.4.4",
         "lucide-react": "^1.96.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "zustand": "^5.1.1"
     },
-    "main": "out/main/main.js"
+    "main": "out/main/main.js",
+    "overrides": {
+        "node-forge": "1.4.5",
+        "protobufjs": "7.6.6"
+    }
 }
