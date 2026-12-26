@@ -128,39 +128,44 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
                 )}
 
                 {state?.mode !== undefined && (
-                    <div className="glass options" role="group" aria-label="Modo">
-                        {MODE_NAMES.map((name, mode) => (
-                            <button
-                                key={name}
-                                type="button"
-                                disabled={busy}
-                                aria-pressed={state.mode === mode}
-                                onClick={() => send({ mode })}
-                            >
-                                <Icon name={MODE_ICONS[mode]!} />
-                                {name}
-                            </button>
-                        ))}
-                    </div>
-                )}
-
-                {state?.fan !== undefined && (
-                    <div className="glass options fan" role="group" aria-label="Ventilação">
-                        <p>Ventilação</p>
-                        <FanRow selected={state.fan}>
-                            {names.map((name, fan) => (
+                    <div className="section">
+                        <p>Modo</p>
+                        <div className="glass options" role="group" aria-label="Modo">
+                            {MODE_NAMES.map((name, mode) => (
                                 <button
                                     key={name}
                                     type="button"
                                     disabled={busy}
-                                    aria-pressed={state.fan === fan}
-                                    onClick={() => send({ fan })}
+                                    aria-pressed={state.mode === mode}
+                                    onClick={() => send({ mode })}
                                 >
-                                    <Icon name={icons[fan]!} />
+                                    <Icon name={MODE_ICONS[mode]!} />
                                     {name}
                                 </button>
                             ))}
-                        </FanRow>
+                        </div>
+                    </div>
+                )}
+
+                {state?.fan !== undefined && (
+                    <div className="section">
+                        <p>Ventilação</p>
+                        <div className="glass options" role="group" aria-label="Ventilação">
+                            <FanRow selected={state.fan}>
+                                {names.map((name, fan) => (
+                                    <button
+                                        key={name}
+                                        type="button"
+                                        disabled={busy}
+                                        aria-pressed={state.fan === fan}
+                                        onClick={() => send({ fan })}
+                                    >
+                                        <Icon name={icons[fan]!} />
+                                        {name}
+                                    </button>
+                                ))}
+                            </FanRow>
+                        </div>
                     </div>
                 )}
 
