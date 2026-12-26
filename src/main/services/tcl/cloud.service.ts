@@ -24,7 +24,7 @@ export class CloudService {
      * @throws Error if the session expired or TCL cannot be reached
      */
     async connect(session: Session): Promise<CloudSession> {
-        const urls = await this.http.postJson(
+        const urls = await this.http.post(
             CLOUD_URLS_URL,
             { ssoId: session.user, ssoToken: session.token },
             TCL_HEADERS,
@@ -35,7 +35,7 @@ export class CloudService {
             throw new Error('A TCL não devolveu o endereço da nuvem');
         }
 
-        const tokens = await this.http.postJson(
+        const tokens = await this.http.post(
             `${cloudUrl}/v3/auth/refresh_tokens`,
             { userId: session.user, ssoToken: session.token, appId: APP_ID },
             TCL_HEADERS,

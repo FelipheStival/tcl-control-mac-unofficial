@@ -25,7 +25,7 @@ export class DeviceService {
      * @throws Error if TCL cannot be reached or refuses the request
      */
     async list(cloud: CloudSession): Promise<Device[]> {
-        const answer = await this.http.postJson(`${cloud.deviceUrl}/v3/user/get_things`, {}, {
+        const answer = await this.http.post(`${cloud.deviceUrl}/v3/user/get_things`, {}, {
             ...TCL_HEADERS,
             ...this.signedHeaders(cloud.saasToken),
         });
