@@ -38,7 +38,8 @@ tcl-control-mac/
 │   │   ├── hooks/             lógica do React
 │   │   └── styles/            CSS
 │   └── shared/
-│       └── constants.ts       valores usados pelos dois lados
+│       ├── constants/         valores usados pelos dois lados
+│       └── interfaces/        tipos TypeScript usados pelos dois lados
 ├── test/
 ├── package.json
 ├── tsconfig.json              configuração do TypeScript
