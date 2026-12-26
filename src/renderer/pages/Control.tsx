@@ -4,6 +4,7 @@ import type { AcChanges } from '../../shared/interfaces/AcChanges';
 import type { AcState } from '../../shared/interfaces/AcState';
 import type { AcStateResult } from '../../shared/interfaces/AcStateResult';
 import type { Device } from '../../shared/interfaces/Device';
+import { FanRow } from '../components/FanRow';
 import { Icon, type IconName } from '../components/Icon';
 import { Thermostat } from '../components/Thermostat';
 import '../styles/control.css';
@@ -146,18 +147,20 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
                 {state?.fan !== undefined && (
                     <div className="glass options fan" role="group" aria-label="Ventilação">
                         <p>Ventilação</p>
-                        {names.map((name, fan) => (
-                            <button
-                                key={name}
-                                type="button"
-                                disabled={busy}
-                                aria-pressed={state.fan === fan}
-                                onClick={() => send({ fan })}
-                            >
-                                <Icon name={icons[fan]!} />
-                                {name}
-                            </button>
-                        ))}
+                        <FanRow selected={state.fan}>
+                            {names.map((name, fan) => (
+                                <button
+                                    key={name}
+                                    type="button"
+                                    disabled={busy}
+                                    aria-pressed={state.fan === fan}
+                                    onClick={() => send({ fan })}
+                                >
+                                    <Icon name={icons[fan]!} />
+                                    {name}
+                                </button>
+                            ))}
+                        </FanRow>
                     </div>
                 )}
 

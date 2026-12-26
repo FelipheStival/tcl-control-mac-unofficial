@@ -203,14 +203,30 @@ body:has(.control) {
 }
 
 .control .options.fan {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    flex-direction: column;
 }
 
 .control .fan p {
-    grid-column: 1 / -1;
-    margin: 3px 0 0;
+    margin: 3px 0 -2px 6px;
     font-weight: 600;
+    text-align: left;
+}
+
+/* a single row that scrolls sideways */
+.control .scroller {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+}
+
+.control .scroller::-webkit-scrollbar {
+    display: none;
+}
+
+.control .options .scroller button {
+    flex: 0 0 62px;
+    scroll-snap-align: start;
 }
 
 .control footer {
