@@ -1,16 +1,21 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { TCL_HEADERS } from '../../../shared/constants/tcl';
 import type { CloudSession } from '../../../shared/interfaces/CloudSession';
 import type { Device } from '../../../shared/interfaces/Device';
-import { postJson } from './http';
+import { HttpService } from '../http/http.service';
 
 /**
  * Devices registered in the TCL Home account.
  */
 export class DeviceService {
+    private readonly http: HttpService;
+
     /**
      * @param fetchFn function used for requests; tests pass a fake one
      */
-    constructor(private readonly fetchFn: typeof fetch = fetch) {}
+    constructor(fetchFn: typeof fetch = fetch) {
+        this.http = new HttpService(fetchFn);
+    }
 
     /**
      * Lists the air conditioners of the account. TVs and other products are left out.
@@ -20,12 +25,10 @@ export class DeviceService {
      * @throws Error if TCL cannot be reached or refuses the request
      */
     async list(cloud: CloudSession): Promise<Device[]> {
-        const answer = await postJson(
-            this.fetchFn,
-            `${cloud.deviceUrl}/v3/user/get_things`,
-            {},
-            this.signedHeaders(cloud.saasToken),
-        );
+        const answer = await this.http.postJson(`${cloud.deviceUrl}/v3/user/get_things`, {}, {
+            ...TCL_HEADERS,
+            ...this.signedHeaders(cloud.saasToken),
+        });
         if (!Array.isArray(answer.data)) {
             throw new Error('A TCL respondeu algo inesperado');
         }

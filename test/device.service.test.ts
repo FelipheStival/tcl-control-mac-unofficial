@@ -44,12 +44,13 @@ test('assina o pedido com o horário, o nonce e o token', async () => {
     const headers = options!.headers as Record<string, string>;
     expect(url).toBe('https://dev.exemplo/v3/user/get_things');
     expect(headers.accesstoken).toBe('saas-1');
+    expect(headers['user-agent']).toBe('Android');
     expect(headers.nonce).toMatch(/^[a-z0-9]{16}$/);
     expect(headers.sign).toBe(createHash('md5').update(`${headers.timestamp}${headers.nonce}saas-1`).digest('hex'));
 });
 
 test('informa o erro quando a TCL recusa', async () => {
-    await expect(new DeviceService(responde({}, 401)).list(cloud)).rejects.toThrow('Erro da TCL: HTTP 401');
+    await expect(new DeviceService(responde({}, 401)).list(cloud)).rejects.toThrow('Erro do servidor: HTTP 401');
 });
 
 test('informa quando a resposta não traz a lista', async () => {
