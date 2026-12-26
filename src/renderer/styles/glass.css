@@ -1,7 +1,7 @@
 /* "liquid glass": translucent layers, a light top edge and soft shadows over the window blur */
 .screen {
     --accent: var(--color-primary);
-    --glass: light-dark(rgb(255 255 255 / 45%), rgb(255 255 255 / 6%));
+    --glass: light-dark(rgb(255 255 255 / 20%), rgb(255 255 255 / 6%));
     --edge: light-dark(rgb(15 23 42 / 12%), rgb(255 255 255 / 14%));
     --muted: light-dark(var(--color-mutedLight), rgb(255 255 255 / 62%));
 }
