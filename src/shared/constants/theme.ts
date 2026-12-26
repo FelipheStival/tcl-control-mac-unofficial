@@ -1,9 +1,9 @@
 /** App colours. The reds approximate TCL's brand; they are not an official palette. */
 export const THEME = {
     /** buttons, selected options and the thermostat */
-    primary: '#e4002b',
+    primary: '#d2475a',
     /** neutral details: what is off or inactive */
-    secondary: '#8a8f98',
+    secondary: '#8a8f98b3',
     /** replaces primary in heating mode */
     heating: '#f97316',
     /** the unit is on */
