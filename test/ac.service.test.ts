@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { expect, test, vi } from 'vitest';
-import { DeviceService } from '../src/main/services/tcl/device.service';
+import { AcService } from '../src/main/services/device/ac.service';
 
 const cloud = {
     cloudUrl: 'https://cloud.exemplo',
@@ -27,7 +27,7 @@ test('lista só os aparelhos de ar-condicionado', async () => {
         ],
     });
 
-    await expect(new DeviceService(fake).list(cloud)).resolves.toEqual([
+    await expect(new AcService(fake).list(cloud)).resolves.toEqual([
         { id: '1', name: 'Sala', type: 'Split AC' },
         { id: '2', name: 'Window AC', type: 'Window AC' },
         { id: '3', name: 'Duct', type: 'Duct' },
@@ -38,7 +38,7 @@ test('lista só os aparelhos de ar-condicionado', async () => {
 test('assina o pedido com o horário, o nonce e o token', async () => {
     const fake = responde({ data: [] });
 
-    await new DeviceService(fake).list(cloud);
+    await new AcService(fake).list(cloud);
 
     const [url, options] = fake.mock.calls[0]!;
     const headers = options!.headers as Record<string, string>;
@@ -50,11 +50,11 @@ test('assina o pedido com o horário, o nonce e o token', async () => {
 });
 
 test('informa o erro quando a TCL recusa', async () => {
-    await expect(new DeviceService(responde({}, 401)).list(cloud)).rejects.toThrow('O serviço está indisponível no momento. Tente de novo em instantes');
+    await expect(new AcService(responde({}, 401)).list(cloud)).rejects.toThrow('O serviço está indisponível no momento. Tente de novo em instantes');
 });
 
 test('informa quando a resposta não traz a lista', async () => {
-    await expect(new DeviceService(responde({ message: 'x' })).list(cloud)).rejects.toThrow(
+    await expect(new AcService(responde({ message: 'x' })).list(cloud)).rejects.toThrow(
         'Não foi possível buscar os aparelhos',
     );
 });
@@ -65,7 +65,7 @@ const reported = { powerSwitch: 1, targetTemperature: 23, currentTemperature: 27
 function monta(state: object, status = 200) {
     const fake = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ state }), { status }));
     const aws = { getCredentials: vi.fn(async () => credentials), sign: vi.fn(() => 'ASSINADO') };
-    return { fake, aws, service: new DeviceService(fake, aws) };
+    return { fake, aws, service: new AcService(fake, aws) };
 }
 
 test('lê o estado do aparelho com um pedido assinado', async () => {

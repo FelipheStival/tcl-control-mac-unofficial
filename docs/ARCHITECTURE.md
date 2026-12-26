@@ -28,11 +28,11 @@ tcl-control-mac/
 │   │       │   └── aws.service.ts   chave temporária e assinatura
 │   │       ├── http/
 │   │       │   └── http.service.ts  pedidos HTTP com JSON
-│   │       └── tcl/                tudo que fala com a TCL
+│   │       ├── tcl/                tudo que fala com a TCL
 │   │           ├── auth.service.ts    login
-│   │           ├── cloud.service.ts   endereços e tokens da nuvem
-│   │           ├── device.service.ts  lista os aparelhos
-│   │           └── shadow.ts          lê e envia comandos
+│   │           └── cloud.service.ts   endereços e tokens da nuvem
+│   │       └── device/             o que se faz com cada aparelho
+│   │           └── ac.service.ts      lista, lê e comanda o ar (nuvem)
 │   ├── preload/
 │   │   └── preload.ts         ponte (window.ac)
 │   ├── renderer/              interface do painel (React)

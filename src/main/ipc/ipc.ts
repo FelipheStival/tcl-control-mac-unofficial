@@ -10,7 +10,7 @@ import type { LoginResult } from '../../shared/interfaces/LoginResult';
 import type { AuthService } from '../services/tcl/auth.service';
 import type { SessionService } from '../services/session.service';
 import type { CloudService } from '../services/tcl/cloud.service';
-import type { DeviceService } from '../services/tcl/device.service';
+import type { AcService } from '../services/device/ac.service';
 
 /**
  * Registers the requests the panel can make to the main process.
@@ -26,7 +26,7 @@ export function registerIpc(
     auth: Pick<AuthService, 'login'>,
     sessions: Pick<SessionService, 'save' | 'load' | 'clear'>,
     cloud: Pick<CloudService, 'connect'>,
-    devices: Pick<DeviceService, 'list' | 'read' | 'send'>,
+    devices: Pick<AcService, 'list' | 'read' | 'send'>,
 ): void {
     // the cloud access is kept in memory, so each click does not sign in again
     let access: CloudSession | undefined;

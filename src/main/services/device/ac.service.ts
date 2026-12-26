@@ -12,7 +12,7 @@ import { HttpService } from '../http/http.service';
 /**
  * Devices registered in the TCL Home account.
  */
-export class DeviceService {
+export class AcService {
     private readonly http: HttpService;
     // one temporary key per cloud access; forgotten together with it
     private readonly keys = new WeakMap<CloudSession, AwsCredentials>();
