@@ -6,19 +6,17 @@ import { useTvStore } from '../src/renderer/stores/tv.store';
 import { useDeviceStore } from '../src/renderer/stores/device.store';
 import type { DeviceListResult } from '../src/shared/interfaces/DeviceListResult';
 
+// which devices answer as on or off; any other one fails to be read
+let powered: Record<string, boolean> = {};
+let saved: { id: string; name: string; host: string }[] = [];
+
 beforeEach(() => {
     powered = {};
-    tvs = [];
     saved = [];
     useTvStore.setState(useTvStore.getInitialState());
     useDeviceStore.setState(useDeviceStore.getInitialState());
 });
 afterEach(cleanup);
-
-// which devices answer as on or off; any other one fails to be read
-let powered: Record<string, boolean> = {};
-let tvs: { id: string; name: string; host: string }[] = [];
-let saved: typeof tvs = [];
 
 function monta(...results: DeviceListResult[]) {
     const readDevice = vi.fn(async (id: string) =>
@@ -26,51 +24,41 @@ function monta(...results: DeviceListResult[]) {
     );
     const listDevices = vi.fn<() => Promise<DeviceListResult>>();
     for (const result of results) listDevices.mockResolvedValueOnce(result);
-    window.ac = { login: vi.fn(), listDevices, hasSession: vi.fn(), logout: vi.fn(), readDevice, sendDevice: vi.fn() };
-    window.tv = { saved: vi.fn(async () => saved), discover: vi.fn(async () => tvs), open: vi.fn(), confirmCode: vi.fn(), sendKey: vi.fn() };
+    window.ac = { login: vi.fn(), listDevices, searchDevices: vi.fn(), addDevice: vi.fn(), hasSession: vi.fn(), logout: vi.fn(), readDevice, sendDevice: vi.fn() };
+    window.tv = { saved: vi.fn(async () => saved), add: vi.fn(), discover: vi.fn(async () => []), open: vi.fn(), confirmCode: vi.fn(), sendKey: vi.fn() };
     const onLogout = vi.fn();
-    render(<Devices onLogout={onLogout} />);
-    return { listDevices, onLogout, readDevice };
+    const onAdd = vi.fn();
+    render(<Devices onLogout={onLogout} onAdd={onAdd} />);
+    return { listDevices, onLogout, onAdd, readDevice };
 }
 
-test('mostra o nome e o tipo de cada ar-condicionado', async () => {
+test('mostra o nome e o tipo de cada aparelho da lista', async () => {
+    saved = [{ id: 'TV Quarto', name: 'TV Quarto', host: '192.168.0.9' }];
     monta({ ok: true, devices: [{ id: '1', name: 'Sala', type: 'Split AC' }] });
 
-    expect(screen.getByRole('status', { name: 'Buscando aparelhos' })).toBeTruthy();
     expect(await screen.findByText('Sala')).toBeTruthy();
     expect(screen.getByText('Split AC')).toBeTruthy();
+    expect(await screen.findByText('TV Quarto')).toBeTruthy();
 });
 
-test('avisa quando a conta não tem ar-condicionado', async () => {
+test('com a lista vazia, explica como adicionar', async () => {
     monta({ ok: true, devices: [] });
 
-    expect(await screen.findByText('Nenhum ar-condicionado na conta')).toBeTruthy();
+    expect(await screen.findByText('Nenhum aparelho na lista. Toque em + para adicionar')).toBeTruthy();
 });
 
-test('mostra o erro e busca de novo quando pedido', async () => {
-    const { listDevices } = monta(
-        { ok: false, devices: [], error: 'Sem conexão com o servidor' },
-        { ok: true, devices: [{ id: '1', name: 'Sala', type: 'Split AC' }] },
-    );
-    expect((await screen.findByRole('alert')).textContent).toBe('Sem conexão com o servidor');
+test('o botão + abre a tela de adicionar, no lugar do atualizar', async () => {
+    const { onAdd } = monta({ ok: true, devices: [] });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Adicionar aparelho' }));
 
-    expect(await screen.findByText('Sala')).toBeTruthy();
-    expect(listDevices).toHaveBeenCalledTimes(2);
-});
-
-test('permite voltar ao login quando há erro', async () => {
-    const { onLogout } = monta({ ok: false, devices: [], error: 'Sessão expirada: entre de novo' });
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Entrar de novo' }));
-
-    expect(onLogout).toHaveBeenCalled();
+    expect(onAdd).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Atualizar' })).toBeNull();
 });
 
 async function askToLeave() {
     const fakes = monta({ ok: true, devices: [] });
-    await screen.findByText('Nenhum ar-condicionado na conta');
+    await screen.findByText(/Nenhum aparelho na lista/);
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }));
     const dialog = screen.getByRole('alertdialog', { name: 'Sair da conta?' });
     return { ...fakes, dialog };
@@ -152,38 +140,12 @@ test('ao voltar para a lista, mostra os aparelhos na hora e atualiza por trás',
     expect(screen.queryByRole('status')).toBeNull();
 });
 
-test('mostra as TVs encontradas na rede e escolhe a clicada', async () => {
-    tvs = [{ id: 'TV Quarto', name: 'TV Quarto', host: '192.168.0.9' }];
+test('mostra as TVs da lista e escolhe a clicada', async () => {
+    saved = [{ id: 'TV Quarto', name: 'TV Quarto', host: '192.168.0.9' }];
     monta({ ok: true, devices: [] });
 
     fireEvent.click(await screen.findByRole('button', { name: /TV Quarto/ }));
 
-    expect(useTvStore.getState().selected).toEqual(tvs[0]);
+    expect(useTvStore.getState().selected).toEqual(saved[0]);
 });
 
-test('o botão de atualizar busca de novo os aparelhos e as TVs', async () => {
-    const one = { ok: true, devices: [{ id: '1', name: 'Sala', type: 'Split AC' }] };
-    const { listDevices } = monta(one, { ok: true, devices: [...one.devices, { id: '2', name: 'Quarto', type: 'Split AC' }] });
-    await screen.findByText('Sala');
-    tvs = [{ id: 'TV Quarto', name: 'TV Quarto', host: '192.168.0.9' }];
-    const button = screen.getByRole<HTMLButtonElement>('button', { name: 'Atualizar' });
-
-    fireEvent.click(button);
-    // no second search while this one is running
-    expect(button.disabled).toBe(true);
-
-    expect(await screen.findByText('Quarto')).toBeTruthy();
-    expect(await screen.findByText('TV Quarto')).toBeTruthy();
-    expect(listDevices).toHaveBeenLastCalledWith(true);
-    await vi.waitFor(() => expect(button.disabled).toBe(false));
-});
-
-test('mostra as TVs guardadas sem esperar a busca na rede', async () => {
-    saved = [{ id: 'TV Quarto', name: 'TV Quarto', host: '192.168.0.9' }];
-    monta({ ok: true, devices: [] });
-    window.tv.discover = vi.fn(() => new Promise<never>(() => {}));
-    useTvStore.setState(useTvStore.getInitialState());
-    void useTvStore.getState().discover();
-
-    expect(await screen.findByText('TV Quarto')).toBeTruthy();
-});

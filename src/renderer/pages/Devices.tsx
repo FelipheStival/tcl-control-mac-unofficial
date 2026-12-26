@@ -3,7 +3,6 @@ import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { DeviceItem } from '../components/DeviceItem';
-import { ErrorMessage } from '../components/ErrorMessage';
 import { Icon } from '../components/Icon';
 import { Spinner } from '../components/Spinner';
 import { TvItem } from '../components/TvItem';
@@ -13,11 +12,9 @@ import { useTvStore } from '../stores/tv.store';
 import '../styles/glass.css';
 import '../styles/devices.css';
 
-export function Devices({ onLogout }: { onLogout: () => void }) {
-    const { devices, loading, error, load, loadPower, power, select } = useDeviceStore();
-    const ready = !loading && !error;
+export function Devices({ onLogout, onAdd }: { onLogout: () => void; onAdd: () => void }) {
+    const { devices, loading, load, loadPower, power, select } = useDeviceStore();
     const [leaving, setLeaving] = useState(false);
-    const [refreshing, setRefreshing] = useState(false);
 
     useEffect(() => {
         load();
@@ -29,51 +26,27 @@ export function Devices({ onLogout }: { onLogout: () => void }) {
         discover();
     }, [discover]);
 
-    async function refresh() {
-        setRefreshing(true);
-        await Promise.allSettled([load(true), discover()]);
-        setRefreshing(false);
-    }
-
     return (
         <main className="screen devices">
             <header>
                 <h1>Aparelhos</h1>
-                {ready && (
-                    <div className="actions">
-                        <Button
-                            variant="round"
-                            className={refreshing ? 'spinning' : undefined}
-                            aria-label="Atualizar"
-                            title="Atualizar"
-                            disabled={refreshing}
-                            onClick={refresh}
-                        >
-                            <Icon name="refresh" />
-                        </Button>
-                        <Button variant="round" aria-label="Sair" title="Sair" onClick={() => setLeaving(true)}>
-                            <Icon name="signOut" />
-                        </Button>
-                    </div>
-                )}
+                <div className="actions">
+                    <Button variant="round" aria-label="Adicionar aparelho" title="Adicionar aparelho" onClick={onAdd}>
+                        <Icon name="add" />
+                    </Button>
+                    <Button variant="round" aria-label="Sair" title="Sair" onClick={() => setLeaving(true)}>
+                        <Icon name="signOut" />
+                    </Button>
+                </div>
             </header>
 
-            {loading && (
-                <Spinner label="Buscando aparelhos" />
-            )}
-            {!loading && error && (
+            {loading && <Spinner label="Buscando aparelhos" />}
+            {!loading && devices.length === 0 && tvs.length === 0 && (
                 <Card className="notice">
-                    <ErrorMessage>{error}</ErrorMessage>
-                    <Button onClick={() => load(true)}>Tentar de novo</Button>
-                    <Button onClick={onLogout}>Entrar de novo</Button>
+                    <p>Nenhum aparelho na lista. Toque em + para adicionar</p>
                 </Card>
             )}
-            {ready && devices.length === 0 && (
-                <Card className="notice">
-                    <p>Nenhum ar-condicionado na conta</p>
-                </Card>
-            )}
-            {ready && (
+            {!loading && (
                 <ul>
                     {devices.map((device) => (
                         <DeviceItem key={device.id} device={device} on={power[device.id]} onSelect={select} />

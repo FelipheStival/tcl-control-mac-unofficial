@@ -3,10 +3,9 @@ import type { Device } from './Device';
 export interface DeviceState {
     devices: Device[];
     loading: boolean;
-    error: string;
     selected: Device | null;
     select(device: Device | null): void;
-    load(refresh?: boolean): Promise<void>;
+    load(): Promise<void>;
     // by device id; a device that could not be read is absent
     power: Record<string, boolean>;
     loadPower(): Promise<void>;

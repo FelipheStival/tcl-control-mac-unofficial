@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Page } from './components/Page';
 import { Spinner } from './components/Spinner';
+import { AddDevice } from './pages/AddDevice';
 import { Control } from './pages/Control';
 import { Devices } from './pages/Devices';
 import { Login } from './pages/Login';
@@ -14,6 +15,8 @@ export function App() {
     const { selected, select } = useDeviceStore();
 
     const { selected: tv, select: selectTv } = useTvStore();
+
+    const [adding, setAdding] = useState(false);
 
     useEffect(() => {
         restore();
@@ -52,9 +55,17 @@ export function App() {
         );
     }
 
+    if (adding) {
+        return (
+            <Page key="add" from="right">
+                <AddDevice onBack={() => setAdding(false)} />
+            </Page>
+        );
+    }
+
     return (
         <Page key="devices" from="left">
-            <Devices onLogout={logout} />
+            <Devices onLogout={logout} onAdd={() => setAdding(true)} />
         </Page>
     );
 }

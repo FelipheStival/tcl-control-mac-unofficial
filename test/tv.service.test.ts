@@ -161,20 +161,31 @@ test('sabe quais TVs já foram pareadas', async () => {
     await expect(service.isPaired({ ...tv, id: 'Outra' })).resolves.toBe(false);
 });
 
-test('não esquece uma TV que não respondeu, e atualiza o endereço da que respondeu', async () => {
+test('a busca traz só as TVs novas e atualiza o endereço das que já estão na lista', async () => {
     vi.useFakeTimers();
     const quarto = { id: 'Quarto', name: 'Quarto', host: '192.168.0.30' };
-    const { service, tvs } = monta({
-        known: [{ ...tv, host: '192.168.0.99' }, quarto],
-        services: [{ name: 'Sala TV', addresses: ['192.168.0.20'] }],
+    const { service } = monta({
+        known: [{ ...tv, host: '192.168.0.99' }],
+        services: [
+            { name: 'Sala TV', addresses: ['192.168.0.20'] },
+            { name: 'Quarto', addresses: ['192.168.0.30'] },
+        ],
     });
 
     const found = service.discoverLocalTvs();
     await vi.advanceTimersByTimeAsync(3000);
 
-    await expect(found).resolves.toEqual([tv, quarto]);
-    await expect(service.savedTvs()).resolves.toEqual([tv, quarto]);
-    expect(tvs.save).toHaveBeenCalledWith([tv, quarto]);
+    await expect(found).resolves.toEqual([quarto]);
+    await expect(service.savedTvs()).resolves.toEqual([tv]);
+});
+
+test('adiciona uma TV à lista, sem repetir', async () => {
+    const { service } = monta();
+
+    await service.addTv(tv);
+    await service.addTv(tv);
+
+    await expect(service.savedTvs()).resolves.toEqual([tv]);
 });
 
 test('pergunta de novo na rede enquanto espera', async () => {

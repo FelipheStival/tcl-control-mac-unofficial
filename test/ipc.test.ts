@@ -1,7 +1,7 @@
 import type { IpcMain } from 'electron';
 import { expect, test, vi } from 'vitest';
 import { registerIpc } from '../src/main/ipc/ipc';
-import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../src/shared/constants/ipc';
+import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, DEVICES_ADD_CHANNEL, DEVICES_SEARCH_CHANNEL } from '../src/shared/constants/ipc';
 import type { LoginInput } from '../src/shared/interfaces/LoginInput';
 
 const input = { email: 'pessoa@exemplo.com', password: 'abc' };
@@ -37,7 +37,7 @@ function monta() {
         clear: vi.fn(async () => void (stored = null)),
     };
     registerIpc({ handle: (channel, listener) => void handlers.set(channel, listener) }, auth, sessions, cloud, devices, saved);
-    const lista = (refresh?: boolean) => handlers.get(DEVICES_CHANNEL)!({} as never, refresh);
+    const lista = () => handlers.get(DEVICES_CHANNEL)!({} as never);
     const chama = (channel: string, ...args: unknown[]) => handlers.get(channel)!({} as never, ...args);
     const pede = (data: LoginInput) => handlers.get(LOGIN_CHANNEL)!({} as never, data);
     return { auth, sessions, cloud, devices, saved, pede, lista, chama };
@@ -69,27 +69,27 @@ test('recusa e-mail ou senha vazios sem chamar a TCL', async () => {
     expect(auth.login).not.toHaveBeenCalled();
 });
 
-test('lista os aparelhos usando a sessão salva', async () => {
-    const { cloud, devices, lista } = monta();
+test('busca os aparelhos usando a sessão salva', async () => {
+    const { cloud, devices, chama } = monta();
 
-    await expect(lista()).resolves.toEqual({ ok: true, devices: [device] });
+    await expect(chama(DEVICES_SEARCH_CHANNEL)).resolves.toEqual({ ok: true, devices: [device] });
     expect(cloud.connect).toHaveBeenCalledWith(session);
     expect(devices.list).toHaveBeenCalledWith(cloudSession);
 });
 
 test('pede login quando não há sessão salva', async () => {
-    const { sessions, cloud, lista } = monta();
+    const { sessions, cloud, chama } = monta();
     sessions.load.mockResolvedValue(null);
 
-    await expect(lista()).resolves.toEqual({ ok: false, devices: [], error: 'Entre na sua conta de novo' });
+    await expect(chama(DEVICES_SEARCH_CHANNEL)).resolves.toEqual({ ok: false, devices: [], error: 'Entre na sua conta de novo' });
     expect(cloud.connect).not.toHaveBeenCalled();
 });
 
-test('devolve a mensagem quando a lista falha', async () => {
-    const { devices, lista } = monta();
+test('devolve a mensagem quando a busca falha', async () => {
+    const { devices, chama } = monta();
     devices.list.mockRejectedValue(new Error('Sem conexão com o servidor'));
 
-    await expect(lista()).resolves.toEqual({ ok: false, devices: [], error: 'Sem conexão com o servidor' });
+    await expect(chama(DEVICES_SEARCH_CHANNEL)).resolves.toEqual({ ok: false, devices: [], error: 'Sem conexão com o servidor' });
 });
 
 test('responde só se há sessão, sem devolver o token', async () => {
@@ -157,15 +157,25 @@ test('esquece o acesso ao sair, para não usar a conta anterior', async () => {
     expect(cloud.connect).toHaveBeenCalledTimes(2);
 });
 
-test('guarda a lista e não volta à nuvem enquanto não pedirem para atualizar', async () => {
-    const { devices, lista } = monta();
+test('a lista só tem o que foi adicionado, sem consultar a nuvem', async () => {
+    const { devices, lista, chama } = monta();
 
-    await lista();
+    await expect(lista()).resolves.toEqual({ ok: true, devices: [] });
+    expect(devices.list).not.toHaveBeenCalled();
+
+    await chama(DEVICES_ADD_CHANNEL, device);
+    await chama(DEVICES_ADD_CHANNEL, device);
+
     await expect(lista()).resolves.toEqual({ ok: true, devices: [device] });
-    expect(devices.list).toHaveBeenCalledTimes(1);
+});
 
-    await lista(true);
-    expect(devices.list).toHaveBeenCalledTimes(2);
+test('a busca traz da nuvem só os que ainda não estão na lista', async () => {
+    const { devices, chama } = monta();
+    const other = { id: '2', name: 'Quarto', type: 'Split AC' };
+    devices.list.mockResolvedValue([device, other]);
+    await chama(DEVICES_ADD_CHANNEL, device);
+
+    await expect(chama(DEVICES_SEARCH_CHANNEL)).resolves.toEqual({ ok: true, devices: [other] });
 });
 
 test('entrar ou sair apaga a lista guardada', async () => {

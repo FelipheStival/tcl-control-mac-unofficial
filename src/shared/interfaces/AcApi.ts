@@ -1,3 +1,4 @@
+import type { Device } from './Device';
 import type { AcChanges } from './AcChanges';
 import type { AcStateResult } from './AcStateResult';
 import type { DeviceListResult } from './DeviceListResult';
@@ -6,8 +7,11 @@ import type { LoginResult } from './LoginResult';
 
 export interface AcApi {
     login(input: LoginInput): Promise<LoginResult>;
-    // refresh asks the cloud again instead of using the saved list
-    listDevices(refresh?: boolean): Promise<DeviceListResult>;
+    // the devices the user added
+    listDevices(): Promise<DeviceListResult>;
+    // the ones in the account that were not added yet
+    searchDevices(): Promise<DeviceListResult>;
+    addDevice(device: Device): Promise<void>;
     hasSession(): Promise<boolean>;
     logout(): Promise<void>;
     readDevice(deviceId: string): Promise<AcStateResult>;

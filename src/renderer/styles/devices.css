@@ -102,6 +102,9 @@
     gap: 8px;
 }
 
-.devices .spinning .icon {
-    animation: spin 0.8s linear infinite;
+.screen.devices .again {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 999px;
 }

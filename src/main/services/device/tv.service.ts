@@ -36,7 +36,7 @@ export class TvService {
 
     /**
      * @param storage keeps the certificate of each paired TV
-     * @param known keeps the TVs already seen
+     * @param known keeps the TVs the user added
      * @param createRemote creates the connection; tests pass a fake one
      * @param createFinder searches the network; tests pass a fake one
      */
@@ -48,16 +48,26 @@ export class TvService {
     ) {}
 
     /**
-     * @returns the TVs seen before, without searching
+     * @returns the TVs the user added, without searching
      */
     async savedTvs(): Promise<Tv[]> {
         return (await this.known.load()) ?? [];
     }
 
     /**
+     * Puts a TV in the list.
+     *
+     * @param tv one of the discovered TVs
+     */
+    async addTv(tv: Tv): Promise<void> {
+        const others = (await this.savedTvs()).filter(({ id }) => id !== tv.id);
+        await this.known.save([...others, tv]);
+    }
+
+    /**
      * Searches the local network for a few seconds.
      *
-     * @returns the TVs seen before and the new ones, with their latest addresses
+     * @returns the TVs not added yet; the added ones only get their latest address
      */
     async discoverLocalTvs(): Promise<Tv[]> {
         const finder = this.createFinder();
@@ -72,12 +82,11 @@ export class TvService {
         browser.stop();
         finder.destroy();
 
-        // a TV that did not answer this time is kept
-        const all = new Map((await this.savedTvs()).map((tv) => [tv.id, tv]));
-        for (const tv of found.values()) all.set(tv.id, tv);
-        const list = [...all.values()];
-        await this.known.save(list).catch(() => {});
-        return list;
+        const added = await this.savedTvs();
+        if (added.some((tv) => found.has(tv.id))) {
+            await this.known.save(added.map((tv) => found.get(tv.id) ?? tv)).catch(() => {});
+        }
+        return [...found.values()].filter((tv) => !added.some(({ id }) => id === tv.id));
     }
 
     /**

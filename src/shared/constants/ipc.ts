@@ -19,3 +19,9 @@ export const TV_OPEN_CHANNEL = 'tv:open';
 export const TV_CONFIRM_CHANNEL = 'tv:confirm';
 
 export const TV_KEY_CHANNEL = 'tv:key';
+
+export const DEVICES_SEARCH_CHANNEL = 'devices:search';
+
+export const DEVICES_ADD_CHANNEL = 'devices:add';
+
+export const TV_ADD_CHANNEL = 'tv:add';

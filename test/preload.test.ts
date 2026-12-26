@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL } from '../src/shared/constants/ipc';
+import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, DEVICES_ADD_CHANNEL, DEVICES_SEARCH_CHANNEL, TV_ADD_CHANNEL, TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL } from '../src/shared/constants/ipc';
 
 const electron = vi.hoisted(() => ({
     contextBridge: { exposeInMainWorld: vi.fn() },
@@ -12,14 +12,18 @@ test('expõe só os pedidos conhecidos em window.ac e os encaminha ao processo p
 
     const [name, api] = electron.contextBridge.exposeInMainWorld.mock.calls[0]!;
     expect(name).toBe('ac');
-    expect(Object.keys(api)).toEqual(['login', 'listDevices', 'hasSession', 'logout', 'readDevice', 'sendDevice']);
+    expect(Object.keys(api)).toEqual(['login', 'listDevices', 'searchDevices', 'addDevice', 'hasSession', 'logout', 'readDevice', 'sendDevice']);
 
     const input = { email: 'pessoa@exemplo.com', password: 'abc' };
     await expect(api.login(input)).resolves.toEqual({ ok: true });
     expect(electron.ipcRenderer.invoke).toHaveBeenCalledWith(LOGIN_CHANNEL, input);
 
-    await api.listDevices(true);
-    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(DEVICES_CHANNEL, true);
+    await api.listDevices();
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(DEVICES_CHANNEL);
+    await api.searchDevices();
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(DEVICES_SEARCH_CHANNEL);
+    await api.addDevice({ id: '1', name: 'Sala', type: 'Split AC' });
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(DEVICES_ADD_CHANNEL, { id: '1', name: 'Sala', type: 'Split AC' });
 
     await api.hasSession();
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(SESSION_CHANNEL);
@@ -44,6 +48,8 @@ test('expõe os pedidos da TV em window.tv', async () => {
 
     await api.saved();
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_SAVED_CHANNEL);
+    await api.add(tv);
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_ADD_CHANNEL, tv);
     await api.discover();
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_DISCOVER_CHANNEL);
     await api.open(tv);

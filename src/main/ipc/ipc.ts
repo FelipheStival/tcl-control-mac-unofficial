@@ -1,5 +1,5 @@
 import type { IpcMain } from 'electron';
-import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../../shared/constants/ipc';
+import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, DEVICES_ADD_CHANNEL, DEVICES_SEARCH_CHANNEL } from '../../shared/constants/ipc';
 import type { AcChanges } from '../../shared/interfaces/AcChanges';
 import type { AcState } from '../../shared/interfaces/AcState';
 import type { AcStateResult } from '../../shared/interfaces/AcStateResult';
@@ -22,7 +22,7 @@ import type { AcService } from '../services/device/ac.service';
  * @param sessions stores the session
  * @param cloud gets access to the TCL cloud
  * @param devices lists the air conditioners
- * @param saved keeps the last list of air conditioners
+ * @param saved keeps the air conditioners the user added
  */
 export function registerIpc(
     ipcMain: Pick<IpcMain, 'handle'>,
@@ -84,19 +84,23 @@ export function registerIpc(
         return sessions.clear();
     });
 
-    ipcMain.handle(DEVICES_CHANNEL, async (_event, refresh?: boolean): Promise<DeviceListResult> => {
+    const added = async () => (await saved.load()) ?? [];
+
+    ipcMain.handle(DEVICES_CHANNEL, async (): Promise<DeviceListResult> => ({ ok: true, devices: await added() }));
+
+    ipcMain.handle(DEVICES_SEARCH_CHANNEL, async (): Promise<DeviceListResult> => {
         try {
-            const known = refresh ? null : await saved.load();
-            if (known?.length) {
-                return { ok: true, devices: known };
-            }
             const found = await withCloud((access) => devices.list(access));
-            // not being able to save must not hide the list
-            await saved.save(found).catch(() => {});
-            return { ok: true, devices: found };
+            const known = new Set((await added()).map((device) => device.id));
+            return { ok: true, devices: found.filter((device) => !known.has(device.id)) };
         } catch (error) {
             return { ok: false, devices: [], error: error instanceof Error ? error.message : 'Algo deu errado. Tente de novo' };
         }
+    });
+
+    ipcMain.handle(DEVICES_ADD_CHANNEL, async (_event, device: Device) => {
+        const others = (await added()).filter(({ id }) => id !== device.id);
+        await saved.save([...others, device]);
     });
 
     ipcMain.handle(READ_CHANNEL, (_event, deviceId: string) =>
