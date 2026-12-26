@@ -1,4 +1,5 @@
 import type { IpcMain } from 'electron';
+import log from 'log';
 import { TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL, TV_ADD_CHANNEL, TV_REMOVE_CHANNEL } from '../../shared/constants/ipc';
 import type { Tv } from '../../shared/interfaces/Tv';
 import type { TvKey } from '../../shared/enums/TvKey';
@@ -20,13 +21,18 @@ export function registerTvIpc(
             await action();
             return { ok: true };
         } catch (error) {
-            return { ok: false, error: error instanceof Error ? error.message : 'Algo deu errado. Tente de novo' };
+            const message = error instanceof Error ? error.message : 'Algo deu errado. Tente de novo';
+            log.get('tv').error(message);
+            return { ok: false, error: message };
         }
     }
 
     ipcMain.handle(TV_SAVED_CHANNEL, () => tvs.savedTvs());
 
-    ipcMain.handle(TV_DISCOVER_CHANNEL, () => tvs.discoverLocalTvs().catch(() => []));
+    ipcMain.handle(TV_DISCOVER_CHANNEL, () => tvs.discoverLocalTvs().catch((error: unknown) => {
+        log.get('tv').error(`search failed: ${error instanceof Error ? error.message : error}`);
+        return [];
+    }));
 
     ipcMain.handle(TV_ADD_CHANNEL, (_event, tv: Tv) => tvs.addTv(tv));
 

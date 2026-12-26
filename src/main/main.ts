@@ -1,10 +1,12 @@
 import { app, ipcMain, safeStorage, type Tray } from 'electron';
+import log from 'log';
 import { join } from 'node:path';
 import { DEVICES_FILE, FILES_DIR, SESSION_FILE, TV_FILE, TV_LIST_FILE } from '../shared/constants/files';
 import { registerIpc } from './ipc/ipc';
 import { registerTvIpc } from './ipc/tv.ipc';
 import { AuthService } from './services/tcl/auth.service';
 import { AccountService } from './services/account.service';
+import { LogService } from './services/log.service';
 import { DeviceListService } from './services/device/device-list.service';
 import { CloudAccessService } from './services/tcl/cloud-access.service';
 import { SessionService } from './services/session.service';
@@ -20,6 +22,9 @@ let tray: Tray | undefined;
 
 function start(): void {
     app.dock?.hide();
+
+    new LogService(app.getPath('logs')).start();
+    log.info(`started, version ${app.getVersion()}`);
 
     const file = (name: string) => join(app.getPath('userData'), FILES_DIR, name);
     const sessions = new SessionService(file(SESSION_FILE), safeStorage);

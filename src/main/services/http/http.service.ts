@@ -1,3 +1,4 @@
+import log from 'log';
 /**
  * JSON requests over HTTP.
  *
@@ -97,7 +98,7 @@ export class HttpService {
         }
 
         if (!response.ok) {
-            console.error(`${method} ${new URL(url).host}: HTTP ${response.status}`);
+            log.get('http').error(`${method} ${new URL(url).host}: HTTP ${response.status}`);
             throw new Error('O serviço está indisponível no momento. Tente de novo em instantes', { cause: response.status });
         }
         if (response.status === 204) {

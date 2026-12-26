@@ -1,5 +1,6 @@
 import { createAndroidRemote } from '@kud/androidtv-remote';
 import { Bonjour } from 'bonjour-service';
+import log from 'log';
 import { TV_CLIENT_NAME, TV_DISCOVERY_MS, TV_QUERY_MS, TV_SERVICE_TYPE, TV_TIMEOUT_MS } from '../../../shared/constants/tv';
 import type { Tv } from '../../../shared/interfaces/Tv';
 import type { TvCertificate } from '../../../shared/interfaces/TvCertificate';
@@ -90,6 +91,7 @@ export class TvService {
         clearInterval(again);
         browser.stop();
         finder.destroy();
+        log.get('tv').info(`search: ${found.size} found`);
 
         const added = await this.savedTvs();
         if (added.some((tv) => found.has(tv.id))) {

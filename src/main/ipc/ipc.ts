@@ -1,4 +1,5 @@
 import type { IpcMain } from 'electron';
+import log from 'log';
 import { NOT_SIGNED_IN, SESSION_EXPIRED } from '../../shared/constants/errors';
 import {
     DEVICES_ADD_CHANNEL,
@@ -27,6 +28,7 @@ import type { CloudAccessService } from '../services/tcl/cloud-access.service';
 /** Turns an error into the answer the panel understands. */
 function failure(error: unknown) {
     const message = error instanceof Error ? error.message : 'Algo deu errado. Tente de novo';
+    log.get('ipc').error(message);
     const expired = message === SESSION_EXPIRED || message === NOT_SIGNED_IN;
     return { ok: false, error: message, ...(expired && { expired }) };
 }
