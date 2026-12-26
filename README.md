@@ -23,7 +23,16 @@ Controle o ar-condicionado TCL e a Google TV pela barra de menu do Mac.
 
 ## Como instalar
 
-Para Macs com chip Apple. Gere o instalador com `npm install && npm run dist`, abra o `.dmg` da pasta `dist/` e arraste o app para **Applications**. O app não tem assinatura da Apple: se o `.dmg` veio de outro computador, libere em **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim**.
+Para Macs com chip Apple, com Node.js 22.12 ou mais novo:
+
+```bash
+git clone https://github.com/FelipheStival/tcl-control-mac.git
+cd tcl-control-mac
+npm install
+npm run dist
+```
+
+Abra o `.dmg` da pasta `dist/` e arraste o app para **Applications**. O app não tem assinatura da Apple: se o `.dmg` veio de outro computador, libere em **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim**.
 
 ## Como rodar pelo código
 
