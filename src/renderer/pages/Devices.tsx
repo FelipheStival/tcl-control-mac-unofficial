@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Button } from '../components/Button';
-import { Card } from '../components/Card';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { DeviceItem } from '../components/DeviceItem';
+import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
 import { Spinner } from '../components/Spinner';
 import { TvItem } from '../components/TvItem';
@@ -43,9 +43,7 @@ export function Devices({ onLogout, onAdd }: { onLogout: () => void; onAdd: () =
 
             {loading && <Spinner label="Buscando aparelhos" />}
             {!loading && devices.length === 0 && tvs.length === 0 && (
-                <Card className="notice">
-                    <p>Nenhum aparelho na lista. Toque em + para adicionar</p>
-                </Card>
+                <EmptyState message="Nenhum aparelho na lista. Toque em + para adicionar" />
             )}
             {!loading && (
                 <ul>

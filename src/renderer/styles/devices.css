@@ -66,24 +66,6 @@
     color: var(--muted);
 }
 
-.devices .notice {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    padding: 24px 16px;
-}
-
-.devices .notice p {
-    margin: 0;
-}
-
-.screen.devices .notice button {
-    width: 100%;
-    padding: 9px;
-    border-radius: 999px;
-}
-
 /* green when the unit is on, grey when it is off */
 .devices .dot {
     width: 9px;
@@ -102,7 +84,8 @@
     gap: 8px;
 }
 
-.screen.devices .again {
+/* the button under a list; inside the empty state it is styled like the others there */
+.screen.devices > .again {
     width: 100%;
     margin-top: 12px;
     padding: 10px;

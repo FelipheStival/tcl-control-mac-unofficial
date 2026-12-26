@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Device } from '../../shared/interfaces/Device';
 import type { Tv } from '../../shared/interfaces/Tv';
 import { Button } from '../components/Button';
-import { Card } from '../components/Card';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { DeviceItem } from '../components/DeviceItem';
+import { EmptyState } from '../components/EmptyState';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Icon } from '../components/Icon';
 import { Spinner } from '../components/Spinner';
@@ -47,6 +47,13 @@ export function AddDevice({ onBack }: { onBack: () => void }) {
         }
     }
 
+    const nothing = !searching && !error && devices.length === 0 && tvs.length === 0;
+    const again = (
+        <Button className="again" onClick={search}>
+            Buscar de novo
+        </Button>
+    );
+
     return (
         <main className="screen devices">
             <header>
@@ -71,16 +78,8 @@ export function AddDevice({ onBack }: { onBack: () => void }) {
             </ul>
 
             {searching && <Spinner label="Procurando aparelhos" />}
-            {!searching && !error && devices.length === 0 && tvs.length === 0 && (
-                <Card className="notice">
-                    <p>Nenhum aparelho novo encontrado</p>
-                </Card>
-            )}
-            {!searching && (
-                <Button className="again" onClick={search}>
-                    Buscar de novo
-                </Button>
-            )}
+            {nothing && <EmptyState message="Nenhum aparelho novo encontrado">{again}</EmptyState>}
+            {!searching && !nothing && again}
 
             {chosen && (
                 <ConfirmDialog

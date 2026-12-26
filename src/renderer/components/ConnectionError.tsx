@@ -5,7 +5,7 @@ import { Icon } from './Icon';
 /** Fills the rest of the screen when a device cannot be reached. */
 export function ConnectionError({ message, onRetry }: ConnectionErrorProps) {
     return (
-        <div className="connection">
+        <div className="state">
             <Icon name="offline" />
             <p role="alert">{message}</p>
             <Button onClick={onRetry}>Tentar de novo</Button>

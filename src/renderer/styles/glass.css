@@ -113,18 +113,18 @@ body:has(.screen) {
     background: var(--color-primary);
 }
 
-/* a screen with a centred warning or spinner uses the whole panel height */
-.screen:has(.connection, .spinner) {
+/* a screen with a centred message or spinner uses the whole panel height */
+.screen:has(.state, .spinner) {
     display: flex;
     flex-direction: column;
     min-height: calc(100vh - 24px);
 }
 
-.screen .card:has(.connection, .spinner) {
+.screen .card:has(.state, .spinner) {
     flex: 1;
 }
 
-.screen .connection {
+.screen .state {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -136,21 +136,21 @@ body:has(.screen) {
     color: var(--muted);
 }
 
-.screen .connection .icon {
+.screen .state .icon {
     width: 56px;
     height: 56px;
 }
 
-.connection p {
+.state p {
     margin: 0;
 }
 
 /* calm text instead of the red used for errors above the controls */
-.screen .connection [role='alert'] {
+.screen .state [role='alert'] {
     color: var(--muted);
 }
 
-.screen .connection button {
+.screen .state button {
     color: light-dark(black, white);
     padding: 9px 18px;
     border-radius: 999px;
