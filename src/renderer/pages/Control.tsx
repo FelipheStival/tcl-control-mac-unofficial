@@ -64,7 +64,7 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
 
     return (
         <main className={`control ${state?.mode === HEAT ? 'heating' : ''}`}>
-            <section className="glass card">
+            <section className="card">
                 <header>
                     <span className={state?.power ? 'status on' : 'status'} />
                     <h1>{device.name}</h1>
