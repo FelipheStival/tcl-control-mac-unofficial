@@ -35,7 +35,7 @@ export function Login({ onSuccess }: { onSuccess: () => void }) {
     return (
         <main className="screen login">
             <div className="brand">
-                <Icon name="device" />
+                <Icon name="user" />
             </div>
             <h1>Entrar na TCL Home</h1>
             <p className="subtitle">Use a mesma conta do aplicativo</p>
