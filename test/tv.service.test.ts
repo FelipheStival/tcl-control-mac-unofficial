@@ -1,3 +1,4 @@
+import { TvKey } from '../src/shared/enums/TvKey';
 import { EventEmitter } from 'node:events';
 import { afterEach, expect, test, vi } from 'vitest';
 import { TvService } from '../src/main/services/device/tv.service';
@@ -89,7 +90,7 @@ test('pareia pelo código, guarda o certificado e já fica conectado', async () 
 
     await service.pair(tv);
     await service.confirmCode(' a1b2c3 ');
-    service.sendKey('volumeUp');
+    service.sendKey(TvKey.VolumeUp);
 
     expect(stored()).toEqual({ 'Sala TV': certificate });
     expect(remotes[0]!.sendKey).toHaveBeenCalledWith(24);
@@ -118,7 +119,7 @@ test('conecta a uma TV já pareada sem pedir código', async () => {
     const { service, createRemote, remotes } = monta({ saved: { 'Sala TV': certificate } });
 
     await service.connect(tv);
-    service.sendKey('home');
+    service.sendKey(TvKey.Home);
 
     expect(createRemote.mock.calls[0]![1].cert).toEqual(certificate);
     expect(remotes[0]!.sendKey).toHaveBeenCalledWith(3);
@@ -141,7 +142,7 @@ test.each(['pair', 'connect'] as const)('%s avisa quando a TV não responde', as
 });
 
 test('não envia tecla sem estar conectado', () => {
-    expect(() => monta().service.sendKey('ok')).toThrow('Conecte-se à TV');
+    expect(() => monta().service.sendKey(TvKey.Ok)).toThrow('Conecte-se à TV');
 });
 
 test('esquece o certificado quando a TV desfaz o pareamento', async () => {
@@ -151,7 +152,7 @@ test('esquece o certificado quando a TV desfaz o pareamento', async () => {
     remotes[0]!.emit('unpaired');
 
     await vi.waitFor(() => expect(stored()).toEqual({}));
-    expect(() => service.sendKey('ok')).toThrow('Conecte-se à TV');
+    expect(() => service.sendKey(TvKey.Ok)).toThrow('Conecte-se à TV');
 });
 
 test('sabe quais TVs já foram pareadas', async () => {

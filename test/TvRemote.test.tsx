@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { TvKey } from '../src/shared/enums/TvKey';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { TvRemote } from '../src/renderer/pages/TvRemote';
@@ -30,17 +31,17 @@ async function typeCode() {
 }
 
 test.each([
-    ['Diminuir volume', 'volumeDown'],
-    ['Mudo', 'mute'],
-    ['Aumentar volume', 'volumeUp'],
-    ['Ligar ou desligar a TV', 'power'],
-    ['Cima', 'up'],
-    ['Baixo', 'down'],
-    ['Esquerda', 'left'],
-    ['Direita', 'right'],
-    ['OK', 'ok'],
-    ['Voltar na TV', 'back'],
-    ['Início', 'home'],
+    ['Diminuir volume', TvKey.VolumeDown],
+    ['Mudo', TvKey.Mute],
+    ['Aumentar volume', TvKey.VolumeUp],
+    ['Ligar ou desligar a TV', TvKey.Power],
+    ['Cima', TvKey.Up],
+    ['Baixo', TvKey.Down],
+    ['Esquerda', TvKey.Left],
+    ['Direita', TvKey.Right],
+    ['OK', TvKey.Ok],
+    ['Voltar na TV', TvKey.Back],
+    ['Início', TvKey.Home],
 ])('o botão %s envia a tecla', async (name, key) => {
     const { api } = monta({ ok: true });
 

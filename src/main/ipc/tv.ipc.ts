@@ -1,7 +1,7 @@
 import type { IpcMain } from 'electron';
 import { TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL, TV_ADD_CHANNEL, TV_REMOVE_CHANNEL } from '../../shared/constants/ipc';
 import type { Tv } from '../../shared/interfaces/Tv';
-import type { TvKey } from '../../shared/interfaces/TvKey';
+import type { TvKey } from '../../shared/enums/TvKey';
 import type { TvResult } from '../../shared/interfaces/TvResult';
 import type { TvService } from '../services/device/tv.service';
 

@@ -1,9 +1,9 @@
 import { createAndroidRemote } from '@kud/androidtv-remote';
 import { Bonjour } from 'bonjour-service';
-import { TV_CLIENT_NAME, TV_DISCOVERY_MS, TV_KEYS, TV_QUERY_MS, TV_SERVICE_TYPE, TV_TIMEOUT_MS } from '../../../shared/constants/tv';
+import { TV_CLIENT_NAME, TV_DISCOVERY_MS, TV_QUERY_MS, TV_SERVICE_TYPE, TV_TIMEOUT_MS } from '../../../shared/constants/tv';
 import type { Tv } from '../../../shared/interfaces/Tv';
 import type { TvCertificate } from '../../../shared/interfaces/TvCertificate';
-import type { TvKey } from '../../../shared/interfaces/TvKey';
+import type { TvKey } from '../../../shared/enums/TvKey';
 import type { StorageService } from '../storage.service';
 
 // the only parts of the libraries used here, so tests can fake them
@@ -196,7 +196,7 @@ export class TvService {
         if (!this.remote) {
             throw new Error('Conecte-se à TV primeiro');
         }
-        this.remote.sendKey(TV_KEYS[key]);
+        this.remote.sendKey(key);
     }
 
     /**

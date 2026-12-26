@@ -1,6 +1,6 @@
 // Unofficial protocol, based on github.com/nemesa/ha-tcl-home-unofficial-integration
 import { createHash } from 'node:crypto';
-import { LOGIN_URL } from '../../../shared/constants/tcl';
+import { LOGIN_OK, LOGIN_URL } from '../../../shared/constants/tcl';
 import type { LoginInput } from '../../../shared/interfaces/LoginInput';
 import type { Session } from '../../../shared/interfaces/Session';
 
@@ -31,7 +31,7 @@ export class AuthService {
         if (!data) {
             throw new Error('Não foi possível entrar agora. Tente de novo em instantes');
         }
-        if (data.status !== 1) {
+        if (data.status !== LOGIN_OK) {
             // the code means nothing to the user; it stays in the log
             console.error(`login refused: status ${data.status}`);
             throw new Error('Credenciais inválidas. Confira o e-mail e a senha');

@@ -1,3 +1,4 @@
+import { TvKey } from '../src/shared/enums/TvKey';
 import { expect, test, vi } from 'vitest';
 import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, DEVICES_ADD_CHANNEL, DEVICES_SEARCH_CHANNEL, TV_ADD_CHANNEL, DEVICES_REMOVE_CHANNEL, TV_REMOVE_CHANNEL, TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL } from '../src/shared/constants/ipc';
 
@@ -60,6 +61,6 @@ test('expõe os pedidos da TV em window.tv', async () => {
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_OPEN_CHANNEL, tv);
     await api.confirmCode('A1B2C3');
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_CONFIRM_CHANNEL, 'A1B2C3');
-    await api.sendKey('mute');
-    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_KEY_CHANNEL, 'mute');
+    await api.sendKey(TvKey.Mute);
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_KEY_CHANNEL, TvKey.Mute);
 });

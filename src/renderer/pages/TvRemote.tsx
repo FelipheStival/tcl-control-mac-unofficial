@@ -1,6 +1,7 @@
+import { TvKey } from '../../shared/enums/TvKey';
+import { TvStep } from '../enums/TvStep';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import type { Tv } from '../../shared/interfaces/Tv';
-import type { TvKey } from '../../shared/interfaces/TvKey';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { ConnectionError } from '../components/ConnectionError';
@@ -14,17 +15,17 @@ import '../styles/glass.css';
 import '../styles/tv.css';
 
 export function TvRemote({ tv, onBack }: { tv: Tv; onBack: () => void }) {
-    const [step, setStep] = useState<'waiting' | 'code' | 'ready' | 'failed'>('waiting');
+    const [step, setStep] = useState(TvStep.Waiting);
     const [code, setCode] = useState('');
     const [error, setError] = useState('');
 
     const open = useCallback(async () => {
-        setStep('waiting');
+        setStep(TvStep.Waiting);
         setError('');
         setCode('');
         const result = await window.tv.open(tv);
         setError(result.error ?? '');
-        setStep(!result.ok ? 'failed' : result.needsCode ? 'code' : 'ready');
+        setStep(!result.ok ? TvStep.Failed : result.needsCode ? TvStep.Code : TvStep.Ready);
     }, [tv]);
 
     useEffect(() => {
@@ -33,10 +34,10 @@ export function TvRemote({ tv, onBack }: { tv: Tv; onBack: () => void }) {
 
     async function submit(event: FormEvent) {
         event.preventDefault();
-        setStep('waiting');
+        setStep(TvStep.Waiting);
         const result = await window.tv.confirmCode(code);
         setError(result.error ?? '');
-        setStep(result.ok ? 'ready' : 'failed');
+        setStep(result.ok ? TvStep.Ready : TvStep.Failed);
     }
 
     async function press(key: TvKey) {
@@ -52,16 +53,16 @@ export function TvRemote({ tv, onBack }: { tv: Tv; onBack: () => void }) {
                     <Button variant="round" aria-label="Voltar" title="Voltar" onClick={onBack}>
                         <Icon name="back" />
                     </Button>
-                    {step === 'ready' && (
-                        <KeyButton tvKey="power" label="Ligar ou desligar a TV" icon="power" onPress={press} />
+                    {step === TvStep.Ready && (
+                        <KeyButton tvKey={TvKey.Power} label="Ligar ou desligar a TV" icon="power" onPress={press} />
                     )}
                 </div>
             </header>
 
-            {step !== 'failed' && <ErrorMessage>{error}</ErrorMessage>}
-            {step === 'waiting' && <Spinner label="Conectando à TV" />}
-            {step === 'failed' && <ConnectionError message={error} onRetry={open} />}
-            {step === 'code' && (
+            {step !== TvStep.Failed && <ErrorMessage>{error}</ErrorMessage>}
+            {step === TvStep.Waiting && <Spinner label="Conectando à TV" />}
+            {step === TvStep.Failed && <ConnectionError message={error} onRetry={open} />}
+            {step === TvStep.Code && (
                 <form onSubmit={submit} noValidate>
                     <p>Digite o código que apareceu na TV</p>
                     <Card>
@@ -70,17 +71,17 @@ export function TvRemote({ tv, onBack }: { tv: Tv; onBack: () => void }) {
                     <Button type="submit">Parear</Button>
                 </form>
             )}
-            {step === 'ready' && (
+            {step === TvStep.Ready && (
                 <>
                     <DirectionPad onPress={press} />
                     <div className="keys">
-                        <KeyButton tvKey="back" label="Voltar na TV" icon="tvBack" onPress={press} />
-                        <KeyButton tvKey="home" label="Início" icon="home" onPress={press} />
+                        <KeyButton tvKey={TvKey.Back} label="Voltar na TV" icon="tvBack" onPress={press} />
+                        <KeyButton tvKey={TvKey.Home} label="Início" icon="home" onPress={press} />
                     </div>
                     <Card className="volume">
-                        <KeyButton tvKey="volumeDown" label="Diminuir volume" icon="volumeDown" onPress={press} />
-                        <KeyButton tvKey="mute" label="Mudo" icon="mute" onPress={press} />
-                        <KeyButton tvKey="volumeUp" label="Aumentar volume" icon="volumeUp" onPress={press} />
+                        <KeyButton tvKey={TvKey.VolumeDown} label="Diminuir volume" icon="volumeDown" onPress={press} />
+                        <KeyButton tvKey={TvKey.Mute} label="Mudo" icon="mute" onPress={press} />
+                        <KeyButton tvKey={TvKey.VolumeUp} label="Aumentar volume" icon="volumeUp" onPress={press} />
                     </Card>
                 </>
             )}

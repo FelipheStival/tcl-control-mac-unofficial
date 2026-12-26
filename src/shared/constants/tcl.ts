@@ -6,3 +6,6 @@ export const APP_ID = 'wx6e1af3fa84fbe523';
 
 /** TCL expects requests that look like its Android app. */
 export const TCL_HEADERS = { 'user-agent': 'Android' };
+
+/** Value of status in the answer of a successful sign-in. */
+export const LOGIN_OK = 1;

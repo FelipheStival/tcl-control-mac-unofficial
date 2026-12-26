@@ -50,6 +50,7 @@ tcl-control-mac/
 │   │   ├── hooks/              lógica do React
 │   │   ├── stores/             estado entre telas (Zustand)
 │   │   ├── interfaces/         tipos usados só pelo painel
+│   │   ├── enums/              opções usadas só pelo painel
 │   │   └── styles/             CSS
 │   └── shared/
 │       ├── constants/          valores e nomes de canais

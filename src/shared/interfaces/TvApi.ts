@@ -1,5 +1,5 @@
 import type { Tv } from './Tv';
-import type { TvKey } from './TvKey';
+import type { TvKey } from '../enums/TvKey';
 import type { TvResult } from './TvResult';
 
 export interface TvApi {

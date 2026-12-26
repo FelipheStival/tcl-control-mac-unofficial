@@ -1,3 +1,4 @@
+import { TvKey } from '../src/shared/enums/TvKey';
 import type { IpcMain } from 'electron';
 import { expect, test, vi } from 'vitest';
 import { registerTvIpc } from '../src/main/ipc/tv.ipc';
@@ -48,12 +49,12 @@ test('passa o código e a tecla, e devolve a mensagem de erro', async () => {
     const { tvs, ask } = monta(true);
 
     await expect(ask(TV_CONFIRM_CHANNEL, 'A1B2C3')).resolves.toEqual({ ok: true });
-    await expect(ask(TV_KEY_CHANNEL, 'mute')).resolves.toEqual({ ok: true });
+    await expect(ask(TV_KEY_CHANNEL, TvKey.Mute)).resolves.toEqual({ ok: true });
     expect(tvs.confirmCode).toHaveBeenCalledWith('A1B2C3');
-    expect(tvs.sendKey).toHaveBeenCalledWith('mute');
+    expect(tvs.sendKey).toHaveBeenCalledWith(TvKey.Mute);
 
     tvs.sendKey.mockImplementationOnce(() => {
         throw new Error('Conecte-se à TV primeiro');
     });
-    await expect(ask(TV_KEY_CHANNEL, 'mute')).resolves.toEqual({ ok: false, error: 'Conecte-se à TV primeiro' });
+    await expect(ask(TV_KEY_CHANNEL, TvKey.Mute)).resolves.toEqual({ ok: false, error: 'Conecte-se à TV primeiro' });
 });

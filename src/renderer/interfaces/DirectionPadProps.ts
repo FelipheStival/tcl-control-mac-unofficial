@@ -1,4 +1,4 @@
-import type { TvKey } from '../../shared/interfaces/TvKey';
+import type { TvKey } from '../../shared/enums/TvKey';
 
 export interface DirectionPadProps {
     onPress: (key: TvKey) => void;

@@ -1,18 +1,3 @@
-/** Android's key codes for the buttons of the remote. */
-export const TV_KEYS = {
-    power: 26,
-    home: 3,
-    back: 4,
-    up: 19,
-    down: 20,
-    left: 21,
-    right: 22,
-    ok: 23,
-    volumeUp: 24,
-    volumeDown: 25,
-    mute: 164,
-} as const;
-
 /** Bonjour type that Android TV and Google TV announce. */
 export const TV_SERVICE_TYPE = 'androidtvremote2';
 
