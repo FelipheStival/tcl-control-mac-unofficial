@@ -89,10 +89,10 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: GrayText;
+    background: var(--color-secondary);
 }
 
 .devices .dot.on {
-    background: #22c55e;
-    box-shadow: 0 0 8px #22c55e;
+    background: var(--color-success);
+    box-shadow: 0 0 8px var(--color-success);
 }

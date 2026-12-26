@@ -4,7 +4,7 @@
 }
 
 .control.heating {
-    --accent: #f97316;
+    --accent: var(--color-heating);
 }
 
 .control .card {
@@ -63,7 +63,7 @@
 }
 
 .control .dial .off .value {
-    stroke: GrayText;
+    stroke: var(--color-secondary);
     filter: none;
 }
 

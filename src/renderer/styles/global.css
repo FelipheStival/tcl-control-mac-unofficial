@@ -36,12 +36,12 @@ button {
     font: inherit;
     padding: 8px 10px;
     border-radius: 8px;
-    border: 1px solid GrayText;
+    border: 1px solid var(--color-secondary);
 }
 
 button {
-    background: AccentColor;
-    color: AccentColorText;
+    background: var(--color-primary);
+    color: white;
     border-color: transparent;
 }
 
@@ -51,7 +51,7 @@ button:disabled {
 
 [role='alert'] {
     margin: 0;
-    color: #e5484d;
+    color: var(--color-danger);
 }
 
 /* transition between screens: each one slides in as it appears */
