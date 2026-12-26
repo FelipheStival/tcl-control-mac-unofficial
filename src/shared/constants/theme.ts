@@ -11,7 +11,7 @@ export const THEME = {
     /** error messages */
     danger: '#ff5a5f',
     /** text and icons in the light theme only */
-    textLight: '#1f2a3c',
+    textLight: '#363e4d',
     /** secondary text in the light theme only */
-    mutedLight: '#5b6678',
+    mutedLight: '#5d6676',
 };
