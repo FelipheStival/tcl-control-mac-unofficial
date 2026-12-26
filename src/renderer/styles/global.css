@@ -1,0 +1,14 @@
+:root {
+    color-scheme: light dark;
+    font-family: -apple-system, sans-serif;
+}
+
+body {
+    margin: 0;
+    padding: 24px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 16px;
+}

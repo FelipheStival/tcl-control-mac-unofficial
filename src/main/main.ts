@@ -1,0 +1,26 @@
+import { app, ipcMain, safeStorage, type Tray } from 'electron';
+import { join } from 'node:path';
+import { FILES_DIR, SESSION_FILE } from '../shared/constants/storage';
+import { registerIpc } from './ipc';
+import { AuthService } from './services/auth.service';
+import { SessionService } from './services/session.service';
+import { createTray } from './tray';
+import { PanelWindow } from './window';
+
+// kept at module level so the icon is not garbage collected
+let tray: Tray | undefined;
+
+function start(): void {
+    app.dock?.hide();
+
+    const sessions = new SessionService(join(app.getPath('userData'), FILES_DIR, SESSION_FILE), safeStorage);
+    registerIpc(ipcMain, new AuthService(), sessions);
+
+    tray = createTray(new PanelWindow());
+}
+
+if (app.requestSingleInstanceLock()) {
+    app.whenReady().then(start);
+} else {
+    app.quit();
+}
