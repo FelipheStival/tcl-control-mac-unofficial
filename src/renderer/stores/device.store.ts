@@ -14,6 +14,10 @@ export const useDeviceStore = create<DeviceState>()((set, get) => ({
         // the names show at once; the dots arrive as each device answers
         await get().loadPower();
     },
+    remove: async (deviceId) => {
+        await window.ac.removeDevice(deviceId);
+        set({ devices: get().devices.filter(({ id }) => id !== deviceId) });
+    },
     power: {},
     loadPower: async () => {
         await Promise.all(

@@ -2,9 +2,9 @@ import type { TvItemProps } from '../../shared/interfaces/TvItemProps';
 import { Button } from './Button';
 import { Icon } from './Icon';
 
-export function TvItem({ tv, onSelect }: TvItemProps) {
+export function TvItem({ tv, onSelect, onRemove }: TvItemProps) {
     return (
-        <li>
+        <li className={onRemove ? 'removable' : undefined}>
             <Button className="glass device" onClick={() => onSelect(tv)}>
                 <span className="badge">
                     <Icon name="tv" />
@@ -17,6 +17,17 @@ export function TvItem({ tv, onSelect }: TvItemProps) {
                     <Icon name="next" />
                 </span>
             </Button>
+            {onRemove && (
+                <Button
+                    variant="round"
+                    className="trash"
+                    aria-label={`Remover ${tv.name}`}
+                    title="Remover"
+                    onClick={() => onRemove(tv)}
+                >
+                    <Icon name="remove" />
+                </Button>
+            )}
         </li>
     );
 }

@@ -1,5 +1,5 @@
 import type { IpcMain } from 'electron';
-import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, DEVICES_ADD_CHANNEL, DEVICES_SEARCH_CHANNEL } from '../../shared/constants/ipc';
+import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, DEVICES_ADD_CHANNEL, DEVICES_SEARCH_CHANNEL, DEVICES_REMOVE_CHANNEL } from '../../shared/constants/ipc';
 import type { AcChanges } from '../../shared/interfaces/AcChanges';
 import type { AcState } from '../../shared/interfaces/AcState';
 import type { AcStateResult } from '../../shared/interfaces/AcStateResult';
@@ -101,6 +101,10 @@ export function registerIpc(
     ipcMain.handle(DEVICES_ADD_CHANNEL, async (_event, device: Device) => {
         const others = (await added()).filter(({ id }) => id !== device.id);
         await saved.save([...others, device]);
+    });
+
+    ipcMain.handle(DEVICES_REMOVE_CHANNEL, async (_event, deviceId: string) => {
+        await saved.save((await added()).filter(({ id }) => id !== deviceId));
     });
 
     ipcMain.handle(READ_CHANNEL, (_event, deviceId: string) =>

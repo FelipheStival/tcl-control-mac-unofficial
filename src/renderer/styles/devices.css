@@ -108,3 +108,26 @@
     padding: 10px;
     border-radius: 999px;
 }
+
+/* the trash sits over the card: a button cannot be inside another */
+.devices li.removable {
+    position: relative;
+}
+
+.screen.devices li.removable button.device {
+    padding-right: 54px;
+}
+
+.screen.devices button.trash {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    margin-top: -17px;
+}
+
+.screen.devices button.trash .icon {
+    width: 16px;
+    height: 16px;
+}

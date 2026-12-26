@@ -65,6 +65,15 @@ export class TvService {
     }
 
     /**
+     * Takes a TV out of the list; the pairing is kept, so adding it again asks no code.
+     *
+     * @param tvId id of the TV
+     */
+    async removeTv(tvId: string): Promise<void> {
+        await this.known.save((await this.savedTvs()).filter(({ id }) => id !== tvId));
+    }
+
+    /**
      * Searches the local network for a few seconds.
      *
      * @returns the TVs not added yet; the added ones only get their latest address

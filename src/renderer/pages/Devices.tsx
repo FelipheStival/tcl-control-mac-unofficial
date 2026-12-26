@@ -13,7 +13,7 @@ import '../styles/glass.css';
 import '../styles/devices.css';
 
 export function Devices({ onLogout, onAdd }: { onLogout: () => void; onAdd: () => void }) {
-    const { devices, loading, load, loadPower, power, select } = useDeviceStore();
+    const { devices, loading, load, loadPower, power, select, remove } = useDeviceStore();
     const [leaving, setLeaving] = useState(false);
 
     useEffect(() => {
@@ -21,7 +21,8 @@ export function Devices({ onLogout, onAdd }: { onLogout: () => void; onAdd: () =
     }, [load]);
     useAutoRefresh(loadPower);
 
-    const { tvs, discover, select: selectTv } = useTvStore();
+    const { tvs, discover, select: selectTv, remove: removeTv } = useTvStore();
+    const [removing, setRemoving] = useState<{ name: string; remove: () => Promise<void> }>();
     useEffect(() => {
         discover();
     }, [discover]);
@@ -49,12 +50,36 @@ export function Devices({ onLogout, onAdd }: { onLogout: () => void; onAdd: () =
             {!loading && (
                 <ul>
                     {devices.map((device) => (
-                        <DeviceItem key={device.id} device={device} on={power[device.id]} onSelect={select} />
+                        <DeviceItem
+                            key={device.id}
+                            device={device}
+                            on={power[device.id]}
+                            onSelect={select}
+                            onRemove={() => setRemoving({ name: device.name, remove: () => remove(device.id) })}
+                        />
                     ))}
                     {tvs.map((tv) => (
-                        <TvItem key={tv.id} tv={tv} onSelect={selectTv} />
+                        <TvItem
+                            key={tv.id}
+                            tv={tv}
+                            onSelect={selectTv}
+                            onRemove={() => setRemoving({ name: tv.name, remove: () => removeTv(tv.id) })}
+                        />
                     ))}
                 </ul>
+            )}
+
+            {removing && (
+                <ConfirmDialog
+                    title="Deseja remover o aparelho da lista?"
+                    message={removing.name}
+                    confirmLabel="Remover"
+                    onConfirm={() => {
+                        setRemoving(undefined);
+                        removing.remove();
+                    }}
+                    onCancel={() => setRemoving(undefined)}
+                />
             )}
 
             {leaving && (

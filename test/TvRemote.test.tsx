@@ -12,6 +12,7 @@ function monta(opened: TvResult, confirmed: TvResult = { ok: true }) {
     const api = {
         saved: vi.fn(),
         add: vi.fn(),
+        remove: vi.fn(),
         discover: vi.fn(),
         open: vi.fn(async () => opened),
         confirmCode: vi.fn(async () => confirmed),

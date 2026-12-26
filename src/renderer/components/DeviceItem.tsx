@@ -2,9 +2,9 @@ import type { DeviceItemProps } from '../../shared/interfaces/DeviceItemProps';
 import { Button } from './Button';
 import { Icon } from './Icon';
 
-export function DeviceItem({ device, on, onSelect }: DeviceItemProps) {
+export function DeviceItem({ device, on, onSelect, onRemove }: DeviceItemProps) {
     return (
-        <li>
+        <li className={onRemove ? 'removable' : undefined}>
             <Button className="glass device" onClick={() => onSelect(device)}>
                 <span className="badge">
                     <Icon name="device" />
@@ -20,6 +20,17 @@ export function DeviceItem({ device, on, onSelect }: DeviceItemProps) {
                     <Icon name="next" />
                 </span>
             </Button>
+            {onRemove && (
+                <Button
+                    variant="round"
+                    className="trash"
+                    aria-label={`Remover ${device.name}`}
+                    title="Remover"
+                    onClick={() => onRemove(device)}
+                >
+                    <Icon name="remove" />
+                </Button>
+            )}
         </li>
     );
 }

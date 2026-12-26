@@ -1,7 +1,7 @@
 import type { IpcMain } from 'electron';
 import { expect, test, vi } from 'vitest';
 import { registerIpc } from '../src/main/ipc/ipc';
-import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, DEVICES_ADD_CHANNEL, DEVICES_SEARCH_CHANNEL } from '../src/shared/constants/ipc';
+import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, DEVICES_ADD_CHANNEL, DEVICES_SEARCH_CHANNEL, DEVICES_REMOVE_CHANNEL } from '../src/shared/constants/ipc';
 import type { LoginInput } from '../src/shared/interfaces/LoginInput';
 
 const input = { email: 'pessoa@exemplo.com', password: 'abc' };
@@ -185,4 +185,15 @@ test('entrar ou sair apaga a lista guardada', async () => {
     await chama(LOGOUT_CHANNEL);
 
     expect(saved.clear).toHaveBeenCalledTimes(2);
+});
+
+test('remove da lista só o aparelho pedido', async () => {
+    const { lista, chama } = monta();
+    const other = { id: '2', name: 'Quarto', type: 'Split AC' };
+    await chama(DEVICES_ADD_CHANNEL, device);
+    await chama(DEVICES_ADD_CHANNEL, other);
+
+    await chama(DEVICES_REMOVE_CHANNEL, '1');
+
+    await expect(lista()).resolves.toEqual({ ok: true, devices: [other] });
 });

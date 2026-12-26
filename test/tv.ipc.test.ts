@@ -1,7 +1,7 @@
 import type { IpcMain } from 'electron';
 import { expect, test, vi } from 'vitest';
 import { registerTvIpc } from '../src/main/ipc/tv.ipc';
-import { TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL, TV_ADD_CHANNEL } from '../src/shared/constants/ipc';
+import { TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL, TV_ADD_CHANNEL, TV_REMOVE_CHANNEL } from '../src/shared/constants/ipc';
 
 const tv = { id: 'Sala TV', name: 'Sala TV', host: '192.168.0.20' };
 
@@ -12,6 +12,7 @@ function monta(paired: boolean) {
         discoverLocalTvs: vi.fn(async () => [tv]),
         savedTvs: vi.fn(async () => [tv]),
         addTv: vi.fn(async () => {}),
+        removeTv: vi.fn(async () => {}),
         isPaired: vi.fn(async () => paired),
         pair: vi.fn(async () => {}),
         confirmCode: vi.fn(async () => {}),
@@ -32,6 +33,8 @@ test('entrega as TVs encontradas, ou nenhuma se a busca falhar', async () => {
     await expect(ask(TV_SAVED_CHANNEL)).resolves.toEqual([tv]);
     await ask(TV_ADD_CHANNEL, tv);
     expect(tvs.addTv).toHaveBeenCalledWith(tv);
+    await ask(TV_REMOVE_CHANNEL, tv.id);
+    expect(tvs.removeTv).toHaveBeenCalledWith(tv.id);
 });
 
 test('abrir uma TV pareada conecta', async () => {

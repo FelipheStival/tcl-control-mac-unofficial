@@ -7,6 +7,7 @@ export interface TvApi {
     // the TVs answering on the network that were not added yet
     discover(): Promise<Tv[]>;
     add(tv: Tv): Promise<void>;
+    remove(tvId: string): Promise<void>;
     open(tv: Tv): Promise<TvResult>;
     confirmCode(code: string): Promise<TvResult>;
     sendKey(key: TvKey): Promise<TvResult>;

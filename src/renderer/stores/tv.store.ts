@@ -10,5 +10,9 @@ export const useTvStore = create<TvState>()((set) => ({
         await window.tv.discover();
         set({ tvs: await window.tv.saved() });
     },
+    remove: async (tvId) => {
+        await window.tv.remove(tvId);
+        set({ tvs: await window.tv.saved() });
+    },
     select: (selected) => set({ selected }),
 }));

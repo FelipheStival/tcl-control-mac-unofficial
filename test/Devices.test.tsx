@@ -24,8 +24,8 @@ function monta(...results: DeviceListResult[]) {
     );
     const listDevices = vi.fn<() => Promise<DeviceListResult>>();
     for (const result of results) listDevices.mockResolvedValueOnce(result);
-    window.ac = { login: vi.fn(), listDevices, searchDevices: vi.fn(), addDevice: vi.fn(), hasSession: vi.fn(), logout: vi.fn(), readDevice, sendDevice: vi.fn() };
-    window.tv = { saved: vi.fn(async () => saved), add: vi.fn(), discover: vi.fn(async () => []), open: vi.fn(), confirmCode: vi.fn(), sendKey: vi.fn() };
+    window.ac = { login: vi.fn(), listDevices, searchDevices: vi.fn(), addDevice: vi.fn(), removeDevice: vi.fn(), hasSession: vi.fn(), logout: vi.fn(), readDevice, sendDevice: vi.fn() };
+    window.tv = { saved: vi.fn(async () => saved), add: vi.fn(), remove: vi.fn(), discover: vi.fn(async () => []), open: vi.fn(), confirmCode: vi.fn(), sendKey: vi.fn() };
     const onLogout = vi.fn();
     const onAdd = vi.fn();
     render(<Devices onLogout={onLogout} onAdd={onAdd} />);
@@ -91,7 +91,7 @@ test('escolhe o aparelho clicado', async () => {
     const device = { id: '1', name: 'Sala', type: 'Split AC' };
     monta({ ok: true, devices: [device] });
 
-    fireEvent.click(await screen.findByRole('button', { name: /Sala/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Sala/ }));
 
     expect(useDeviceStore.getState().selected).toEqual(device);
 });
@@ -144,8 +144,47 @@ test('mostra as TVs da lista e escolhe a clicada', async () => {
     saved = [{ id: 'TV Quarto', name: 'TV Quarto', host: '192.168.0.9' }];
     monta({ ok: true, devices: [] });
 
-    fireEvent.click(await screen.findByRole('button', { name: /TV Quarto/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^TV Quarto/ }));
 
     expect(useTvStore.getState().selected).toEqual(saved[0]);
 });
 
+
+async function askToRemove(name: string) {
+    fireEvent.click(await screen.findByRole('button', { name: `Remover ${name}` }));
+    return screen.getByRole('alertdialog', { name: 'Deseja remover o aparelho da lista?' });
+}
+
+test('a lixeira remove o ar depois da confirmação', async () => {
+    monta(two, { ok: true, devices: [two.devices[1]!] });
+
+    const dialog = await askToRemove('Sala');
+    expect(window.ac.removeDevice).not.toHaveBeenCalled();
+    expect(useDeviceStore.getState().selected).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remover' }));
+
+    await vi.waitFor(() => expect(screen.queryByText('Sala')).toBeNull());
+    expect(window.ac.removeDevice).toHaveBeenCalledWith('1');
+});
+
+test('a lixeira remove a TV depois da confirmação', async () => {
+    saved = [{ id: 'TV Quarto', name: 'TV Quarto', host: '192.168.0.9' }];
+    monta({ ok: true, devices: [] });
+    window.tv.remove = vi.fn(async () => void (saved = []));
+
+    const dialog = await askToRemove('TV Quarto');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remover' }));
+
+    await vi.waitFor(() => expect(screen.queryByText('TV Quarto')).toBeNull());
+    expect(window.tv.remove).toHaveBeenCalledWith('TV Quarto');
+});
+
+test('cancelar mantém o aparelho', async () => {
+    monta(two);
+    await askToRemove('Sala');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(window.ac.removeDevice).not.toHaveBeenCalled();
+    expect(screen.getByText('Sala')).toBeTruthy();
+});

@@ -198,3 +198,12 @@ test('pergunta de novo na rede enquanto espera', async () => {
 
     expect(update).toHaveBeenCalledTimes(2);
 });
+
+test('remove uma TV da lista sem desfazer o pareamento', async () => {
+    const { service, storage } = monta({ known: [tv], saved: { 'Sala TV': certificate } });
+
+    await service.removeTv('Sala TV');
+
+    await expect(service.savedTvs()).resolves.toEqual([]);
+    expect(storage.save).not.toHaveBeenCalled();
+});

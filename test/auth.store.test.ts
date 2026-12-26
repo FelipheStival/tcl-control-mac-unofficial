@@ -7,7 +7,7 @@ beforeEach(() => {
 });
 
 function fakeApi(hasSession: () => Promise<boolean>) {
-    const ac = { login: vi.fn(), listDevices: vi.fn(), searchDevices: vi.fn(), addDevice: vi.fn(), hasSession: vi.fn(hasSession), logout: vi.fn(async () => {}), readDevice: vi.fn(), sendDevice: vi.fn() };
+    const ac = { login: vi.fn(), listDevices: vi.fn(), searchDevices: vi.fn(), addDevice: vi.fn(), removeDevice: vi.fn(), hasSession: vi.fn(hasSession), logout: vi.fn(async () => {}), readDevice: vi.fn(), sendDevice: vi.fn() };
     vi.stubGlobal('window', { ac });
     return ac;
 }

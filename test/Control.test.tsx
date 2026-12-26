@@ -15,7 +15,7 @@ const fanButton = (name: string) =>
 function monta(result: AcStateResult, sent: AcStateResult = result) {
     const sendDevice = vi.fn(async () => sent);
     const readDevice = vi.fn(async () => result);
-    window.ac = { login: vi.fn(), listDevices: vi.fn(), searchDevices: vi.fn(), addDevice: vi.fn(), hasSession: vi.fn(), logout: vi.fn(), readDevice, sendDevice };
+    window.ac = { login: vi.fn(), listDevices: vi.fn(), searchDevices: vi.fn(), addDevice: vi.fn(), removeDevice: vi.fn(), hasSession: vi.fn(), logout: vi.fn(), readDevice, sendDevice };
     const onBack = vi.fn();
     render(<Control device={{ id: '1', name: 'Sala', type: 'Split AC' }} onBack={onBack} />);
     return { readDevice, sendDevice, onBack };

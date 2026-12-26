@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, DEVICES_ADD_CHANNEL, DEVICES_SEARCH_CHANNEL, TV_ADD_CHANNEL, TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL } from '../src/shared/constants/ipc';
+import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, DEVICES_ADD_CHANNEL, DEVICES_SEARCH_CHANNEL, TV_ADD_CHANNEL, DEVICES_REMOVE_CHANNEL, TV_REMOVE_CHANNEL, TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL } from '../src/shared/constants/ipc';
 
 const electron = vi.hoisted(() => ({
     contextBridge: { exposeInMainWorld: vi.fn() },
@@ -12,7 +12,7 @@ test('expõe só os pedidos conhecidos em window.ac e os encaminha ao processo p
 
     const [name, api] = electron.contextBridge.exposeInMainWorld.mock.calls[0]!;
     expect(name).toBe('ac');
-    expect(Object.keys(api)).toEqual(['login', 'listDevices', 'searchDevices', 'addDevice', 'hasSession', 'logout', 'readDevice', 'sendDevice']);
+    expect(Object.keys(api)).toEqual(['login', 'listDevices', 'searchDevices', 'addDevice', 'removeDevice', 'hasSession', 'logout', 'readDevice', 'sendDevice']);
 
     const input = { email: 'pessoa@exemplo.com', password: 'abc' };
     await expect(api.login(input)).resolves.toEqual({ ok: true });
@@ -20,6 +20,8 @@ test('expõe só os pedidos conhecidos em window.ac e os encaminha ao processo p
 
     await api.listDevices();
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(DEVICES_CHANNEL);
+    await api.removeDevice('1');
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(DEVICES_REMOVE_CHANNEL, '1');
     await api.searchDevices();
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(DEVICES_SEARCH_CHANNEL);
     await api.addDevice({ id: '1', name: 'Sala', type: 'Split AC' });
@@ -50,6 +52,8 @@ test('expõe os pedidos da TV em window.tv', async () => {
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_SAVED_CHANNEL);
     await api.add(tv);
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_ADD_CHANNEL, tv);
+    await api.remove('a');
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_REMOVE_CHANNEL, 'a');
     await api.discover();
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(TV_DISCOVER_CHANNEL);
     await api.open(tv);

@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 function monta(login: (input: unknown) => Promise<LoginResult>) {
     const fake = vi.fn(login);
-    window.ac = { login: fake, listDevices: vi.fn(), searchDevices: vi.fn(), addDevice: vi.fn(), hasSession: vi.fn(), logout: vi.fn(), readDevice: vi.fn(), sendDevice: vi.fn() };
+    window.ac = { login: fake, listDevices: vi.fn(), searchDevices: vi.fn(), addDevice: vi.fn(), removeDevice: vi.fn(), hasSession: vi.fn(), logout: vi.fn(), readDevice: vi.fn(), sendDevice: vi.fn() };
     const onSuccess = vi.fn();
     render(<Login onSuccess={onSuccess} />);
     fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: ' pessoa@exemplo.com ' } });

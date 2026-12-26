@@ -12,6 +12,7 @@ export interface AcApi {
     // the ones in the account that were not added yet
     searchDevices(): Promise<DeviceListResult>;
     addDevice(device: Device): Promise<void>;
+    removeDevice(deviceId: string): Promise<void>;
     hasSession(): Promise<boolean>;
     logout(): Promise<void>;
     readDevice(deviceId: string): Promise<AcStateResult>;

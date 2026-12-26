@@ -13,8 +13,8 @@ function monta(result: DeviceListResult, tvs: (typeof tv)[] = []) {
     const searchDevices = vi.fn(async () => result);
     const addDevice = vi.fn(async () => {});
     const add = vi.fn(async () => {});
-    window.ac = { login: vi.fn(), listDevices: vi.fn(), searchDevices, addDevice, hasSession: vi.fn(), logout: vi.fn(), readDevice: vi.fn(), sendDevice: vi.fn() };
-    window.tv = { saved: vi.fn(), add, discover: vi.fn(async () => tvs), open: vi.fn(), confirmCode: vi.fn(), sendKey: vi.fn() };
+    window.ac = { login: vi.fn(), listDevices: vi.fn(), searchDevices, addDevice, removeDevice: vi.fn(), hasSession: vi.fn(), logout: vi.fn(), readDevice: vi.fn(), sendDevice: vi.fn() };
+    window.tv = { saved: vi.fn(), add, remove: vi.fn(), discover: vi.fn(async () => tvs), open: vi.fn(), confirmCode: vi.fn(), sendKey: vi.fn() };
     const onBack = vi.fn();
     render(<AddDevice onBack={onBack} />);
     return { searchDevices, addDevice, add, onBack };

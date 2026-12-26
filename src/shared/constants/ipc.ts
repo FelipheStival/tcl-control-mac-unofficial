@@ -25,3 +25,7 @@ export const DEVICES_SEARCH_CHANNEL = 'devices:search';
 export const DEVICES_ADD_CHANNEL = 'devices:add';
 
 export const TV_ADD_CHANNEL = 'tv:add';
+
+export const DEVICES_REMOVE_CHANNEL = 'devices:remove';
+
+export const TV_REMOVE_CHANNEL = 'tv:remove';
