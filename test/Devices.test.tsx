@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { Devices } from '../src/renderer/pages/Devices';
 import { useDeviceStore } from '../src/renderer/stores/device.store';
@@ -61,13 +61,35 @@ test('permite voltar ao login quando há erro', async () => {
     expect(onLogout).toHaveBeenCalled();
 });
 
-test('tem o botão Sair também quando a lista dá certo', async () => {
-    const { onLogout } = monta({ ok: true, devices: [] });
+async function askToLeave() {
+    const fakes = monta({ ok: true, devices: [] });
     await screen.findByText('Nenhum ar-condicionado na conta');
-
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Sair da conta?' });
+    return { ...fakes, dialog };
+}
 
-    expect(onLogout).toHaveBeenCalled();
+test('Sair pede confirmação antes de sair', async () => {
+    const { onLogout, dialog } = await askToLeave();
+    expect(onLogout).not.toHaveBeenCalled();
+    // the safe choice has the focus
+    expect(document.activeElement?.textContent).toBe('Cancelar');
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Sair' }));
+
+    expect(onLogout).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+    ['o botão Cancelar', () => fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))],
+    ['a tecla Esc', () => fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })],
+])('%s fecha a confirmação sem sair', async (_name, cancel) => {
+    const { onLogout } = await askToLeave();
+
+    cancel();
+
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(onLogout).not.toHaveBeenCalled();
 });
 
 test('escolhe o aparelho clicado', async () => {

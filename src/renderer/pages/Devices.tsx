@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { DeviceItem } from '../components/DeviceItem';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Icon } from '../components/Icon';
@@ -13,6 +14,7 @@ import '../styles/devices.css';
 export function Devices({ onLogout }: { onLogout: () => void }) {
     const { devices, loading, error, load, loadPower, power, select } = useDeviceStore();
     const ready = !loading && !error;
+    const [leaving, setLeaving] = useState(false);
 
     useEffect(() => {
         load();
@@ -24,7 +26,7 @@ export function Devices({ onLogout }: { onLogout: () => void }) {
             <header>
                 <h1>Aparelhos</h1>
                 {ready && (
-                    <Button variant="round" aria-label="Sair" title="Sair" onClick={onLogout}>
+                    <Button variant="round" aria-label="Sair" title="Sair" onClick={() => setLeaving(true)}>
                         <Icon name="signOut" />
                     </Button>
                 )}
@@ -51,6 +53,16 @@ export function Devices({ onLogout }: { onLogout: () => void }) {
                         <DeviceItem key={device.id} device={device} on={power[device.id]} onSelect={select} />
                     ))}
                 </ul>
+            )}
+
+            {leaving && (
+                <ConfirmDialog
+                    title="Sair da conta?"
+                    message="Você terá que entrar de novo com e-mail e senha."
+                    confirmLabel="Sair"
+                    onConfirm={onLogout}
+                    onCancel={() => setLeaving(false)}
+                />
             )}
         </main>
     );

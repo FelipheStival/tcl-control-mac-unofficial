@@ -66,3 +66,49 @@ body:has(.screen) {
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+.screen .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgb(0 0 0 / 40%);
+}
+
+.screen .dialog {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 18px;
+    text-align: center;
+    /* solid enough to read over the list */
+    background: Canvas;
+}
+
+.dialog h2 {
+    margin: 0 0 6px;
+    font-size: 15px;
+}
+
+.dialog p {
+    margin: 0 0 16px;
+    color: var(--muted);
+}
+
+.dialog .actions {
+    display: flex;
+    gap: 8px;
+}
+
+.screen .dialog button {
+    flex: 1;
+    padding: 9px;
+    border-radius: 999px;
+}
+
+.screen .dialog button.confirm {
+    color: white;
+    border-color: transparent;
+    background: var(--color-primary);
+}
