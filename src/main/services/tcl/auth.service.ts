@@ -1,8 +1,8 @@
 // Unofficial protocol, based on github.com/nemesa/ha-tcl-home-unofficial-integration
 import { createHash } from 'node:crypto';
-import { LOGIN_URL } from '../../shared/constants/tcl';
-import type { LoginInput } from '../../shared/interfaces/LoginInput';
-import type { Session } from '../../shared/interfaces/Session';
+import { LOGIN_URL } from '../../../shared/constants/tcl';
+import type { LoginInput } from '../../../shared/interfaces/LoginInput';
+import type { Session } from '../../../shared/interfaces/Session';
 
 /**
  * Authentication against a TCL Home account.

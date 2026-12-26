@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { AuthService } from '../src/main/services/auth.service';
+import { AuthService } from '../src/main/services/tcl/auth.service';
 
 const input = { email: 'pessoa@exemplo.com', password: 'abc' };
 

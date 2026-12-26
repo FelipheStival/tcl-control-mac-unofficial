@@ -2,7 +2,7 @@ import type { IpcMain } from 'electron';
 import { LOGIN_CHANNEL } from '../../shared/constants/ipc';
 import type { LoginInput } from '../../shared/interfaces/LoginInput';
 import type { LoginResult } from '../../shared/interfaces/LoginResult';
-import type { AuthService } from '../services/auth.service';
+import type { AuthService } from '../services/tcl/auth.service';
 import type { SessionService } from '../services/session.service';
 
 /**
