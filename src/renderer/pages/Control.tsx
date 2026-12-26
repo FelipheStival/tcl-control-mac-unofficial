@@ -86,7 +86,7 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
                 {!state && busy && <p className="hint">Lendo o aparelho…</p>}
 
                 {state && temperature !== undefined && (
-                    <div className="glass thermostat">
+                    <div className="thermostat">
                         <div className="row">
                             <button
                                 type="button"
