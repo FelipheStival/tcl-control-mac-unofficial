@@ -140,14 +140,14 @@ test('a leitura automática não trava os botões', async () => {
 });
 
 test('uma leitura antiga não desfaz o comando enviado depois dela', async () => {
-    const { readDevice } = monta(on, { ok: true, state: { ...on.state, temperature: 24 } });
+    const { readDevice, sendDevice } = monta(on, { ok: true, state: { ...on.state, temperature: 24 } });
     await screen.findByText('23°');
     let answer!: (result: AcStateResult) => void;
     readDevice.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     panel('visible');
 
     fireEvent.click(screen.getByRole('button', { name: 'Aumentar temperatura' }));
-    await screen.findByText('24°');
+    await vi.waitFor(() => expect(sendDevice).toHaveBeenCalled(), { timeout: 2000 });
     await act(async () => answer(on));
 
     expect(screen.getByText('24°')).toBeTruthy();
@@ -163,4 +163,73 @@ test('mostra as sete velocidades dos aparelhos que as têm', async () => {
 
     expect(names).toEqual(['Auto', '1', '2', '3', '4', '5', '6', 'Turbo']);
     expect(fanButton('3').getAttribute('aria-pressed')).toBe('true');
+});
+
+async function open(sent?: AcStateResult) {
+    vi.useFakeTimers();
+    const fakes = monta(on, sent);
+    await advance(0);
+    const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+    return { ...fakes, press };
+}
+
+test('vários toques no + enviam um só comando, depois que param', async () => {
+    const { sendDevice, press } = await open({ ok: true, state: { ...on.state, temperature: 26 } });
+
+    for (let i = 0; i < 3; i++) {
+        press('Aumentar temperatura');
+        await advance(500);
+    }
+    expect(screen.getByText('26°')).toBeTruthy();
+    expect(sendDevice).not.toHaveBeenCalled();
+    await advance(300);
+
+    expect(sendDevice.mock.calls).toEqual([['1', { temperature: 26 }]]);
+    expect(screen.getByText('26°')).toBeTruthy();
+});
+
+test('voltar ao valor de antes não envia nada', async () => {
+    const { sendDevice, press } = await open();
+
+    press('Aumentar temperatura');
+    press('Diminuir temperatura');
+    await advance(2000);
+
+    expect(sendDevice).not.toHaveBeenCalled();
+});
+
+test('se o envio falha, volta a mostrar a temperatura do aparelho', async () => {
+    const { press } = await open({ ok: false, error: 'Sem conexão com o servidor' });
+
+    press('Aumentar temperatura');
+    await advance(800);
+
+    expect(screen.getByText('23°')).toBeTruthy();
+});
+
+test('sair da tela antes do prazo envia o que foi escolhido', async () => {
+    const { sendDevice, press } = await open();
+
+    press('Aumentar temperatura');
+    cleanup();
+
+    expect(sendDevice.mock.calls).toEqual([['1', { temperature: 24 }]]);
+});
+
+test('não envia enquanto o anel está sendo arrastado', async () => {
+    const { sendDevice, press } = await open();
+    const dial = screen.getByRole('slider', { name: 'Temperatura' });
+    dial.setPointerCapture = () => {};
+    dial.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 200 }) as DOMRect;
+    // jsdom has no PointerEvent; this is the top of the ring, 24 degrees
+    const pointer = (type: string) => fireEvent(dial, new MouseEvent(type, { bubbles: true, clientX: 100, clientY: 20 }));
+
+    press('Aumentar temperatura');
+    pointer('pointerdown');
+    await advance(3000);
+    expect(sendDevice).not.toHaveBeenCalled();
+    pointer('pointerup');
+    await advance(800);
+
+    expect(sendDevice.mock.calls).toEqual([['1', { temperature: 24 }]]);
 });

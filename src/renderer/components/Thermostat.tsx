@@ -27,7 +27,7 @@ export function temperatureAt(x: number, y: number): number {
     return Math.round(MIN_TEMPERATURE + (turned / SWEEP) * RANGE);
 }
 
-export function Thermostat({ value, active, disabled, onChange }: ThermostatProps) {
+export function Thermostat({ value, active, disabled, onChange, onHold }: ThermostatProps) {
     // what is being dragged; it is only sent when the finger is released
     const [draft, setDraft] = useState<number>();
     const shown = draft ?? value;
@@ -73,14 +73,19 @@ export function Thermostat({ value, active, disabled, onChange }: ThermostatProp
                     if (disabled || distance < RADIUS - 18 || distance > RADIUS + 18) return;
                     event.currentTarget.setPointerCapture(event.pointerId);
                     setDraft(temperature);
+                    onHold?.(true);
                 }}
                 onPointerMove={(event) => draft !== undefined && setDraft(fromPointer(event).temperature)}
                 onPointerUp={() => {
                     if (draft === undefined) return;
                     setDraft(undefined);
+                    onHold?.(false);
                     change(draft);
                 }}
-                onPointerCancel={() => setDraft(undefined)}
+                onPointerCancel={() => {
+                    setDraft(undefined);
+                    onHold?.(false);
+                }}
             >
                 <path className="track" d={arc(START + SWEEP)} />
                 {end > START && <path className="value" d={arc(end)} />}

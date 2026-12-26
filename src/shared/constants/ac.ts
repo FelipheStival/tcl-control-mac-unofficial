@@ -12,3 +12,6 @@ export const GEAR_NAMES = ['Auto', '1', '2', '3', '4', '5', '6', 'Turbo'];
 
 /** How often the open panel reads the device again. */
 export const REFRESH_MS = 60_000;
+
+/** How long to wait, after the last change, before sending the temperature. */
+export const TEMPERATURE_DEBOUNCE_MS = 800;

@@ -3,5 +3,6 @@ export interface TemperatureControlProps {
     roomTemperature?: number;
     active: boolean;
     disabled: boolean;
-    onChange: (temperature: number) => void;
+    // the chosen value stays on screen until this resolves
+    onChange: (temperature: number) => Promise<void>;
 }
