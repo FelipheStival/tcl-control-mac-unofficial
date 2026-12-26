@@ -1,6 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { FAN_NAMES, MAX_TEMPERATURE, MIN_TEMPERATURE, MODE_NAMES } from '../../../shared/constants/ac';
 import { TCL_HEADERS } from '../../../shared/constants/tcl';
+import { AcMode } from '../../../shared/enums/AcMode';
+import { FanLevel } from '../../../shared/enums/FanLevel';
+import { TclWindSpeed } from '../../../shared/enums/TclWindSpeed';
 import type { AcChanges } from '../../../shared/interfaces/AcChanges';
 import type { AcState } from '../../../shared/interfaces/AcState';
 import type { AwsCredentials } from '../../../shared/interfaces/AwsCredentials';
@@ -8,6 +11,18 @@ import type { CloudSession } from '../../../shared/interfaces/CloudSession';
 import type { Device } from '../../../shared/interfaces/Device';
 import { AwsService } from '../aws/aws.service';
 import { HttpService } from '../http/http.service';
+
+/** Muting and turbo share a speed with a neighbour; a separate switch tells them apart. */
+const WIND_SPEEDS: Record<FanLevel, TclWindSpeed> = {
+    [FanLevel.Auto]: TclWindSpeed.Auto,
+    [FanLevel.Mute]: TclWindSpeed.Low,
+    [FanLevel.Low]: TclWindSpeed.Low,
+    [FanLevel.MidLow]: TclWindSpeed.MidLow,
+    [FanLevel.Medium]: TclWindSpeed.Medium,
+    [FanLevel.MidHigh]: TclWindSpeed.MidHigh,
+    [FanLevel.High]: TclWindSpeed.High,
+    [FanLevel.Turbo]: TclWindSpeed.High,
+};
 
 /**
  * Devices registered in the TCL Home account.
@@ -92,7 +107,7 @@ export class AcService {
         };
         if (mode !== undefined) {
             // like the official app, a new mode drops turbo and eco; drying uses low fan
-            Object.assign(wanted, { turbo: 0, ECO: 0, windSpeed: mode === 2 ? 2 : 0 });
+            Object.assign(wanted, { turbo: 0, ECO: 0, windSpeed: mode === AcMode.Dry ? TclWindSpeed.Low : TclWindSpeed.Auto });
         }
         if (fan !== undefined) {
             Object.assign(wanted, this.fanProperties(fan, current));
@@ -183,16 +198,18 @@ export class AcService {
     private fanLevel(p: Record<string, number>): number | undefined {
         if (p.windSpeed7Gear !== undefined) return p.windSpeed7Gear;
         switch (p.windSpeed) {
-            case 0:
-                return 0;
-            case 2:
-                return p.silenceSwitch === 1 ? 1 : 2;
-            case 3:
-            case 4:
-            case 5:
-                return p.windSpeed;
-            case 6:
-                return p.turbo === 1 ? 7 : 6;
+            case TclWindSpeed.Auto:
+                return FanLevel.Auto;
+            case TclWindSpeed.Low:
+                return p.silenceSwitch === 1 ? FanLevel.Mute : FanLevel.Low;
+            case TclWindSpeed.MidLow:
+                return FanLevel.MidLow;
+            case TclWindSpeed.Medium:
+                return FanLevel.Medium;
+            case TclWindSpeed.MidHigh:
+                return FanLevel.MidHigh;
+            case TclWindSpeed.High:
+                return p.turbo === 1 ? FanLevel.Turbo : FanLevel.High;
             default:
                 return undefined;
         }
@@ -205,12 +222,12 @@ export class AcService {
      */
     private fanProperties(fan: number, current: Record<string, number>): Record<string, number> {
         if (current.windSpeed7Gear !== undefined) {
-            return { windSpeed7Gear: fan, windSpeedAutoSwitch: Number(fan === 0) };
+            return { windSpeed7Gear: fan, windSpeedAutoSwitch: Number(fan === FanLevel.Auto) };
         }
         return {
-            windSpeed: [0, 2, 2, 3, 4, 5, 6, 6][fan]!,
-            turbo: Number(fan === 7),
-            silenceSwitch: Number(fan === 1),
+            windSpeed: WIND_SPEEDS[fan as FanLevel],
+            turbo: Number(fan === FanLevel.Turbo),
+            silenceSwitch: Number(fan === FanLevel.Mute),
             highTemperatureWind: 0,
         };
     }

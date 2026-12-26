@@ -53,6 +53,7 @@ tcl-control-mac/
 │   │   └── styles/             CSS
 │   └── shared/
 │       ├── constants/          valores e nomes de canais
+│       ├── enums/              opções com nome: modo, ventilação
 │       └── interfaces/         tipos dos dados do app
 └── test/
 ```
@@ -71,7 +72,7 @@ TV:  tela → window.tv → tv.ipc.ts → tv.service → TV (mesmo Wi-Fi)
 - Tipo usado só pelo painel (propriedades de componente, estado de store) fica em `renderer/interfaces/`.
 - O `ipc` não decide nada: recebe o pedido, chama um service e traduz o erro para o painel.
 - O que precisa funcionar com o painel fechado fica em `main/`.
-- Cada interface fica no seu próprio arquivo, com o mesmo nome dela (`LoginInput.ts`).
+- Cada interface e cada enum ficam no próprio arquivo, com o mesmo nome (`LoginInput.ts`, `FanLevel.ts`).
 - Service é um trabalho reaproveitável, com ou sem requisição.
 - Todo service fica em `main/services/` com o nome `assunto.service.ts`.
 - Todo service é uma classe, com a classe e cada método documentados em JSDoc (`/** ... */`), em inglês.

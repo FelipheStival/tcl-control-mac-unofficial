@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AcMode } from '../../shared/enums/AcMode';
 import type { AcChanges } from '../../shared/interfaces/AcChanges';
 import type { AcState } from '../../shared/interfaces/AcState';
 import type { AcStateResult } from '../../shared/interfaces/AcStateResult';
@@ -15,8 +16,6 @@ import { TemperatureControl } from '../components/TemperatureControl';
 import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import '../styles/glass.css';
 import '../styles/control.css';
-
-const HEAT = 4;
 
 export function Control({ device, onBack }: { device: Device; onBack: () => void }) {
     const [state, setState] = useState<AcState>();
@@ -65,7 +64,7 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
     const power = state?.power ? 'Desligar' : 'Ligar';
 
     return (
-        <main className={`screen control ${state?.mode === HEAT ? 'heating' : ''}`}>
+        <main className={`screen control ${state?.mode === AcMode.Heat ? 'heating' : ''}`}>
             <section className="card">
                 <header>
                     <h1>{device.name}</h1>

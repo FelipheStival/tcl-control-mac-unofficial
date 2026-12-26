@@ -186,3 +186,23 @@ test('pede a chave uma vez só para o mesmo acesso à nuvem', async () => {
 
     expect(aws.getCredentials).toHaveBeenCalledTimes(1);
 });
+
+// every level the panel offers, as TCL's properties
+test.each([
+    [0, 0, 0, 0],
+    [1, 2, 0, 1],
+    [2, 2, 0, 0],
+    [3, 3, 0, 0],
+    [4, 4, 0, 0],
+    [5, 5, 0, 0],
+    [6, 6, 0, 0],
+    [7, 6, 1, 0],
+])('o nível %s vai e volta sem mudar', async (level, windSpeed, turbo, silenceSwitch) => {
+    const reported = { windSpeed: 0, turbo: 0, silenceSwitch: 0 };
+    const writing = monta({ reported });
+    await writing.service.send(cloud, 'DEV123', { fan: level });
+    expect(sent(writing.fake)).toEqual({ windSpeed, turbo, silenceSwitch });
+
+    const reading = monta({ reported: { windSpeed, turbo, silenceSwitch } });
+    expect((await reading.service.read(cloud, 'DEV123')).fan).toBe(level);
+});
