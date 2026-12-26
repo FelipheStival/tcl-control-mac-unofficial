@@ -31,7 +31,7 @@ export function TemperatureControl({ temperature, roomTemperature, active, disab
                 </Button>
             </div>
             {roomTemperature !== undefined && (
-                <p className="room">
+                <p className="glass room">
                     <Icon name="thermometer" />
                     <span>Ambiente {roomTemperature}°</span>
                 </p>
