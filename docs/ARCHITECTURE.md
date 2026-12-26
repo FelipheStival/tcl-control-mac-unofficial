@@ -23,6 +23,7 @@ tcl-control-mac/
 │   │   ├── ipc/
 │   │   │   └── ipc.ts         atende os pedidos do painel
 │   │   └── services/
+│   │       ├── storage.service.ts  arquivo criptografado
 │   │       ├── session.service.ts  guarda o token
 │   │       ├── aws/                tudo que fala com a Amazon
 │   │       │   └── aws.service.ts   chave temporária e assinatura
@@ -32,7 +33,8 @@ tcl-control-mac/
 │   │           ├── auth.service.ts    login
 │   │           └── cloud.service.ts   endereços e tokens da nuvem
 │   │       └── device/             o que se faz com cada aparelho
-│   │           └── ac.service.ts      lista, lê e comanda o ar (nuvem)
+│   │           ├── ac.service.ts      lista, lê e comanda o ar (nuvem)
+│   │           └── tv.service.ts      acha, pareia e comanda a TV (rede local)
 │   ├── preload/
 │   │   └── preload.ts         ponte (window.ac)
 │   ├── renderer/              interface do painel (React)
