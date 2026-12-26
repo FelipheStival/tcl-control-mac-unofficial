@@ -74,13 +74,14 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
                     {state && (
                         <button
                             type="button"
-                            className="pill primary"
+                            className="round power"
+                            aria-label={state.power ? 'Desligar' : 'Ligar'}
+                            title={state.power ? 'Desligar' : 'Ligar'}
                             disabled={busy}
                             aria-pressed={state.power}
                             onClick={() => send({ power: !state.power })}
                         >
                             <Icon name="power" />
-                            {state.power ? 'Desligar' : 'Ligar'}
                         </button>
                     )}
                 </header>
