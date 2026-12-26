@@ -53,32 +53,3 @@ button:disabled {
     margin: 0;
     color: #e5484d;
 }
-
-ul {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-main button.device {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    width: 100%;
-    margin: 0;
-    text-align: left;
-    background: transparent;
-    color: inherit;
-    border-color: GrayText;
-}
-
-small {
-    color: GrayText;
-}
-
-main button {
-    margin: 4px;
-}

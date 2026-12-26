@@ -10,6 +10,7 @@ import { FanSelector } from '../components/FanSelector';
 import { Icon } from '../components/Icon';
 import { ModeSelector } from '../components/ModeSelector';
 import { TemperatureControl } from '../components/TemperatureControl';
+import '../styles/glass.css';
 import '../styles/control.css';
 
 const HEAT = 4;
@@ -63,7 +64,7 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
     const power = state?.power ? 'Desligar' : 'Ligar';
 
     return (
-        <main className={`control ${state?.mode === HEAT ? 'heating' : ''}`}>
+        <main className={`screen control ${state?.mode === HEAT ? 'heating' : ''}`}>
             <section className="card">
                 <header>
                     <Button variant="round" aria-label="Voltar" title="Voltar" onClick={onBack}>

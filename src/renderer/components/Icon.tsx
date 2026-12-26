@@ -1,5 +1,8 @@
 import {
+    AirVent,
     ArrowLeft,
+    ChevronRight,
+    LogOut,
     CircleGauge,
     Droplet,
     Fan,
@@ -19,6 +22,9 @@ import {
 
 const ICONS = {
     back: ArrowLeft,
+    device: AirVent,
+    next: ChevronRight,
+    signOut: LogOut,
     power: Power,
     auto: CircleGauge,
     cool: Snowflake,

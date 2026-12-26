@@ -1,0 +1,88 @@
+/* the list of air conditioners */
+.devices header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.devices h1 {
+    margin: 0 0 0 4px;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.devices ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.screen.devices button.device {
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 18px;
+    text-align: left;
+}
+
+.screen.devices button.device:hover {
+    background: color-mix(in srgb, var(--accent) 22%, var(--glass));
+}
+
+.devices .badge {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    color: white;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 80%, white), var(--accent));
+}
+
+.screen.devices .badge .icon {
+    width: 22px;
+    height: 22px;
+}
+
+.devices .name {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+}
+
+.devices strong {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.devices small,
+.devices .chevron {
+    color: var(--muted);
+}
+
+.devices .notice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 24px 16px;
+}
+
+.devices .notice p {
+    margin: 0;
+}
+
+.screen.devices .notice button {
+    width: 100%;
+    padding: 9px;
+    border-radius: 999px;
+}

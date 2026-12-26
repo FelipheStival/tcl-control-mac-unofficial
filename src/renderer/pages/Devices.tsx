@@ -1,43 +1,55 @@
 import { useEffect } from 'react';
 import { Button } from '../components/Button';
+import { Card } from '../components/Card';
 import { DeviceItem } from '../components/DeviceItem';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { Icon } from '../components/Icon';
 import { useDeviceStore } from '../stores/device.store';
+import '../styles/glass.css';
+import '../styles/devices.css';
 
 export function Devices({ onLogout }: { onLogout: () => void }) {
     const { devices, loading, error, load, select } = useDeviceStore();
+    const ready = !loading && !error;
 
     useEffect(() => {
         load();
     }, [load]);
 
     return (
-        <main>
-            <h1>Aparelhos</h1>
-            {loading && <p>Buscando aparelhos…</p>}
-            {!loading && error && (
-                <>
-                    <ErrorMessage>{error}</ErrorMessage>
-                    <Button onClick={load}>
-                        Tentar de novo
+        <main className="screen devices">
+            <header>
+                <h1>Aparelhos</h1>
+                {ready && (
+                    <Button variant="round" aria-label="Sair" title="Sair" onClick={onLogout}>
+                        <Icon name="signOut" />
                     </Button>
-                    <Button onClick={onLogout}>
-                        Entrar de novo
-                    </Button>
-                </>
+                )}
+            </header>
+
+            {loading && (
+                <Card className="notice">
+                    <p>Buscando aparelhos…</p>
+                </Card>
             )}
-            {!loading && !error && devices.length === 0 && <p>Nenhum ar-condicionado na conta</p>}
-            {!loading && !error && (
+            {!loading && error && (
+                <Card className="notice">
+                    <ErrorMessage>{error}</ErrorMessage>
+                    <Button onClick={load}>Tentar de novo</Button>
+                    <Button onClick={onLogout}>Entrar de novo</Button>
+                </Card>
+            )}
+            {ready && devices.length === 0 && (
+                <Card className="notice">
+                    <p>Nenhum ar-condicionado na conta</p>
+                </Card>
+            )}
+            {ready && (
                 <ul>
                     {devices.map((device) => (
                         <DeviceItem key={device.id} device={device} onSelect={select} />
                     ))}
                 </ul>
-            )}
-            {!loading && !error && (
-                <Button onClick={onLogout}>
-                    Sair
-                </Button>
             )}
         </main>
     );
