@@ -2,6 +2,7 @@
     "name": "tcl-control-mac",
     "version": "0.1.0",
     "private": true,
+    "license": "MIT",
     "description": "Controle seu ar-condicionado TCL pela barra de menu do Mac (app não oficial).",
     "type": "module",
     "scripts": {

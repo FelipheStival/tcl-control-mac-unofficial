@@ -19,11 +19,13 @@ Controle o ar-condicionado TCL e a Google TV pela barra de menu do Mac.
 ## O que faz
 
 - **Ar-condicionado**, de qualquer lugar: liga, temperatura, modo e ventilação.
-- **Google TV** no mesmo Wi-Fi: ligar, direcional, voltar, início e volume (*experimental*).
+- **Google TV** no mesmo Wi-Fi: ligar, direcional, voltar, início e volume. Na primeira busca, o Mac pede acesso à **rede local**; sem ele a TV não é encontrada.
 
 ## Como instalar
 
-Para Macs com chip Apple, com Node.js 22.12 ou mais novo:
+Para Macs com chip Apple. Baixe o `.dmg` na [página de versões](https://github.com/FelipheStival/tcl-control-mac/releases/latest), abra e arraste o app para **Applications**. O app não tem assinatura da Apple: na primeira vez, libere em **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim**.
+
+Para gerar o instalador você mesmo, com Node.js 22.12 ou mais novo:
 
 ```bash
 git clone https://github.com/FelipheStival/tcl-control-mac.git
@@ -32,7 +34,7 @@ npm install
 npm run dist
 ```
 
-Abra o `.dmg` da pasta `dist/` e arraste o app para **Applications**. O app não tem assinatura da Apple: se o `.dmg` veio de outro computador, libere em **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim**.
+O arquivo fica na pasta `dist/`.
 
 ## Como rodar pelo código
 
@@ -64,3 +66,7 @@ Roda os testes, confere os tipos e compila. O Docker **não abre o app**: o cont
 ## Créditos
 
 Protocolo da TCL a partir do [ha-tcl-home-unofficial-integration](https://github.com/nemesa/ha-tcl-home-unofficial-integration). TCL e Google TV são marcas de seus donos.
+
+## Licença
+
+[MIT](LICENSE)
