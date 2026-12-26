@@ -1,4 +1,4 @@
 export interface LoginResult {
-  ok: boolean;
-  error?: string;
+    ok: boolean;
+    error?: string;
 }
