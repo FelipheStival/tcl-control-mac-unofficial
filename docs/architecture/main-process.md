@@ -9,7 +9,8 @@ src/main/
 ├── window/window.ts        janela do painel
 ├── ipc/
 │   ├── ipc.ts              pedidos da conta e do ar
-│   └── tv.ipc.ts           pedidos da TV
+│   ├── tv.ipc.ts           pedidos da TV
+│   └── logged.ipc.ts       registra o que falha
 └── services/
     ├── account.service.ts      entrar e sair da conta
     ├── log.service.ts          grava os logs em arquivo

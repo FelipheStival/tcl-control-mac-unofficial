@@ -1,5 +1,6 @@
 import type { IpcMain } from 'electron';
 import log from 'log';
+import { loggedHandle } from './logged.ipc';
 import { TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL, TV_ADD_CHANNEL, TV_REMOVE_CHANNEL } from '../../shared/constants/ipc';
 import type { Tv } from '../../shared/interfaces/Tv';
 import type { TvKey } from '../../shared/enums/TvKey';
@@ -27,16 +28,18 @@ export function registerTvIpc(
         }
     }
 
-    ipcMain.handle(TV_SAVED_CHANNEL, () => tvs.savedTvs());
+    const handle = loggedHandle(ipcMain);
+
+    handle(TV_SAVED_CHANNEL, () => tvs.savedTvs());
 
     ipcMain.handle(TV_DISCOVER_CHANNEL, () => tvs.discoverLocalTvs().catch((error: unknown) => {
         log.get('tv').error(`search failed: ${error instanceof Error ? error.message : error}`);
         return [];
     }));
 
-    ipcMain.handle(TV_ADD_CHANNEL, (_event, tv: Tv) => tvs.addTv(tv));
+    handle(TV_ADD_CHANNEL, (_event, tv: Tv) => tvs.addTv(tv));
 
-    ipcMain.handle(TV_REMOVE_CHANNEL, (_event, tvId: string) => tvs.removeTv(tvId));
+    handle(TV_REMOVE_CHANNEL, (_event, tvId: string) => tvs.removeTv(tvId));
 
     ipcMain.handle(TV_OPEN_CHANNEL, async (_event, tv: Tv): Promise<TvResult> => {
         let needsCode = false;

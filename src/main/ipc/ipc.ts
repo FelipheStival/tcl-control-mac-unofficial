@@ -1,5 +1,6 @@
 import type { IpcMain } from 'electron';
 import log from 'log';
+import { loggedHandle } from './logged.ipc';
 import { NOT_SIGNED_IN, SESSION_EXPIRED } from '../../shared/constants/errors';
 import {
     DEVICES_ADD_CHANNEL,
@@ -58,6 +59,8 @@ export function registerIpc(
         }
     }
 
+    const handle = loggedHandle(ipcMain);
+
     // the session never goes back to the panel, only whether it worked
     ipcMain.handle(LOGIN_CHANNEL, async (_event, input: LoginInput): Promise<LoginResult> => {
         try {
@@ -67,10 +70,10 @@ export function registerIpc(
             return failure(error);
         }
     });
-    ipcMain.handle(LOGOUT_CHANNEL, () => account.signOut());
-    ipcMain.handle(SESSION_CHANNEL, () => account.isSignedIn());
+    handle(LOGOUT_CHANNEL, () => account.signOut());
+    handle(SESSION_CHANNEL, () => account.isSignedIn());
 
-    ipcMain.handle(DEVICES_CHANNEL, async (): Promise<DeviceListResult> => ({ ok: true, devices: await list.added() }));
+    handle(DEVICES_CHANNEL, async (): Promise<DeviceListResult> => ({ ok: true, devices: await list.added() }));
     ipcMain.handle(DEVICES_SEARCH_CHANNEL, async (): Promise<DeviceListResult> => {
         try {
             return { ok: true, devices: await list.search() };
@@ -78,8 +81,8 @@ export function registerIpc(
             return { ...failure(error), devices: [] };
         }
     });
-    ipcMain.handle(DEVICES_ADD_CHANNEL, (_event, device: Device) => list.add(device));
-    ipcMain.handle(DEVICES_REMOVE_CHANNEL, (_event, deviceId: string) => list.remove(deviceId));
+    handle(DEVICES_ADD_CHANNEL, (_event, device: Device) => list.add(device));
+    handle(DEVICES_REMOVE_CHANNEL, (_event, deviceId: string) => list.remove(deviceId));
 
     ipcMain.handle(READ_CHANNEL, (_event, deviceId: string) =>
         stateResult((cloud) => devices.read(cloud, deviceId)),
