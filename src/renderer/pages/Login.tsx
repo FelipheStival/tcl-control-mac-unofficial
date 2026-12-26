@@ -35,25 +35,27 @@ export function Login({ onSuccess }: { onSuccess: () => void }) {
 
     return (
         <main className="screen login">
-            <div className="brand">
-                <Icon name="user" />
+            <div className="content">
+                <div className="brand">
+                    <Icon name="user" />
+                </div>
+                <h1>Entrar na TCL Home</h1>
+                <p className="subtitle">Use a mesma conta do aplicativo</p>
+
+                <form onSubmit={submit} noValidate>
+                    <Card className="fields">
+                        <TextField icon="mail" label="E-mail" type="email" value={email} onChange={setEmail} autoFocus />
+                        <PasswordField label="Senha" value={password} onChange={setPassword} />
+                    </Card>
+
+                    <ErrorMessage>{error}</ErrorMessage>
+
+                    <Button type="submit" className="enter" disabled={loading}>
+                        {loading && <Icon name="loading" />}
+                        {loading ? 'Entrando…' : 'Entrar'}
+                    </Button>
+                </form>
             </div>
-            <h1>Entrar na TCL Home</h1>
-            <p className="subtitle">Use a mesma conta do aplicativo</p>
-
-            <form onSubmit={submit} noValidate>
-                <Card className="fields">
-                    <TextField icon="mail" label="E-mail" type="email" value={email} onChange={setEmail} autoFocus />
-                    <PasswordField label="Senha" value={password} onChange={setPassword} />
-                </Card>
-
-                <ErrorMessage>{error}</ErrorMessage>
-
-                <Button type="submit" className="enter" disabled={loading}>
-                    {loading && <Icon name="loading" />}
-                    {loading ? 'Entrando…' : 'Entrar'}
-                </Button>
-            </form>
 
             <footer className="note">App não oficial, sem vínculo com a TCL. Sua senha não é guardada.</footer>
         </main>
