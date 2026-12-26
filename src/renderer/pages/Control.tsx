@@ -66,6 +66,9 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
         <main className={`control ${state?.mode === HEAT ? 'heating' : ''}`}>
             <section className="card">
                 <header>
+                    <Button variant="round" aria-label="Voltar" title="Voltar" onClick={onBack}>
+                        <Icon name="back" />
+                    </Button>
                     {state && (
                         <Button
                             variant="round"
@@ -106,15 +109,6 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
                         onChange={(fan) => send({ fan })}
                     />
                 )}
-
-                <footer>
-                    <Button variant="pill" onClick={onBack}>
-                        Voltar
-                    </Button>
-                    <Button variant="primary" onClick={() => load()} disabled={busy}>
-                        Atualizar
-                    </Button>
-                </footer>
             </section>
         </main>
     );

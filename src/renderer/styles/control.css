@@ -33,6 +33,7 @@ body:has(.control) {
 .control header {
     display: flex;
     justify-content: flex-end;
+    gap: 8px;
 }
 
 .control button {
@@ -59,13 +60,6 @@ body:has(.control) {
     opacity: 0.55;
 }
 
-.control .pill {
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-weight: 600;
-}
-
-.control .primary,
 .control .options button[aria-pressed='true'] {
     color: white;
     background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 85%, white), var(--accent));
@@ -215,16 +209,6 @@ body:has(.control) {
 
 .control .options .scroller button {
     flex: 0 0 62px;
-}
-
-.control footer {
-    display: flex;
-    gap: 10px;
-}
-
-.control footer button {
-    flex: 1;
-    padding: 10px;
 }
 
 .control .icon {

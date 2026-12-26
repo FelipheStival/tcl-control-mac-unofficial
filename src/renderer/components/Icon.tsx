@@ -1,4 +1,5 @@
 import {
+    ArrowLeft,
     CircleGauge,
     Droplet,
     Fan,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 
 const ICONS = {
+    back: ArrowLeft,
     power: Power,
     auto: CircleGauge,
     cool: Snowflake,

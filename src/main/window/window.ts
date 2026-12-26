@@ -2,7 +2,7 @@ import { BrowserWindow, screen, type Rectangle } from 'electron';
 import { join } from 'node:path';
 
 const WIDTH = 340;
-const HEIGHT = 555;
+const HEIGHT = 505;
 const MARGIN = 8;
 const GAP = 4;
 

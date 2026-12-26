@@ -35,12 +35,12 @@ test('mostra o estado atual do aparelho', async () => {
     expect(readDevice).toHaveBeenCalledWith('1');
 });
 
-test('mostra o erro e deixa atualizar e voltar', async () => {
+test('mostra o erro e deixa voltar, sem botão de atualizar', async () => {
     const { readDevice, onBack } = monta({ ok: false, error: 'Sem conexão com o servidor' });
     expect((await screen.findByRole('alert')).textContent).toBe('Sem conexão com o servidor');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Atualizar' }));
-    await vi.waitFor(() => expect(readDevice).toHaveBeenCalledTimes(2));
+    expect(screen.queryByRole('button', { name: 'Atualizar' })).toBeNull();
+    expect(readDevice).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
     expect(onBack).toHaveBeenCalled();
 });
@@ -134,7 +134,7 @@ test('a leitura automática não trava os botões', async () => {
 
     panel('visible');
 
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Atualizar' }).disabled).toBe(false);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Desligar' }).matches(':disabled')).toBe(false);
     expect(screen.queryByText('Lendo o aparelho…')).toBeNull();
 });
 
