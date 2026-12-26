@@ -31,8 +31,9 @@ export class PanelWindow {
             skipTaskbar: true,
             alwaysOnTop: true,
             // the blurred, translucent background of macOS menus
-            vibrancy: 'under-window',
+            vibrancy: 'hud',
             visualEffectState: 'active',
+            backgroundColor: '#00000000',
             webPreferences: {
                 preload: join(import.meta.dirname, '../preload/preload.cjs'),
                 sandbox: true,
