@@ -1,0 +1,195 @@
+import { createAndroidRemote } from '@kud/androidtv-remote';
+import { Bonjour } from 'bonjour-service';
+import { TV_CLIENT_NAME, TV_DISCOVERY_MS, TV_KEYS, TV_SERVICE_TYPE, TV_TIMEOUT_MS } from '../../../shared/constants/tv';
+import type { Tv } from '../../../shared/interfaces/Tv';
+import type { TvCertificate } from '../../../shared/interfaces/TvCertificate';
+import type { TvKey } from '../../../shared/interfaces/TvKey';
+import type { StorageService } from '../storage.service';
+
+// the only parts of the libraries used here, so tests can fake them
+interface Remote {
+    on(event: 'secret' | 'ready' | 'unpaired' | 'error', listener: () => void): unknown;
+    start(): Promise<boolean>;
+    sendCode(code: string): boolean;
+    sendKey(keyCode: number): void;
+    getCertificate(): TvCertificate;
+    stop(): void;
+}
+type CreateRemote = (host: string, options: { cert?: TvCertificate; service_name: string; model: string }) => Remote;
+interface Finder {
+    find(options: { type: string }, onUp: (service: { name: string; addresses?: string[] }) => void): { stop(): void };
+    destroy(): void;
+}
+type Certificates = Record<string, TvCertificate>;
+
+const UNREACHABLE = 'Não foi possível conectar à TV. Veja se ela está ligada e no mesmo Wi-Fi';
+
+/**
+ * Google TVs on the local network, controlled like the Google TV app does.
+ */
+export class TvService {
+    private remote?: Remote;
+    private pairing?: { tv: Tv; remote: Remote; started: Promise<boolean>; ready: Promise<void> };
+
+    /**
+     * @param storage keeps the certificate of each paired TV
+     * @param createRemote creates the connection; tests pass a fake one
+     * @param createFinder searches the network; tests pass a fake one
+     */
+    constructor(
+        private readonly storage: Pick<StorageService<Certificates>, 'load' | 'save'>,
+        private readonly createRemote: CreateRemote = createAndroidRemote,
+        private readonly createFinder: () => Finder = () => new Bonjour({}, () => {}),
+    ) {}
+
+    /**
+     * Searches the local network for a few seconds.
+     *
+     * @returns the TVs found, possibly none
+     */
+    async discoverLocalTvs(): Promise<Tv[]> {
+        const finder = this.createFinder();
+        const found = new Map<string, Tv>();
+        const browser = finder.find({ type: TV_SERVICE_TYPE }, ({ name, addresses }) => {
+            const host = addresses?.find((address) => /^\d+(\.\d+){3}$/.test(address));
+            if (host) found.set(name, { id: name, name, host });
+        });
+        await new Promise((resolve) => setTimeout(resolve, TV_DISCOVERY_MS));
+        browser.stop();
+        finder.destroy();
+        return [...found.values()];
+    }
+
+    /**
+     * Starts pairing: the TV shows a code, to be passed to confirmCode.
+     *
+     * @param tv one of the discovered TVs
+     * @throws Error if the TV does not answer
+     */
+    async pair(tv: Tv): Promise<void> {
+        this.disconnect();
+        const { remote, ready } = this.open(tv);
+        const codeShown = new Promise<void>((resolve) => remote.on('secret', resolve));
+        const started = remote.start().catch(() => false);
+        this.pairing = { tv, remote, started, ready };
+
+        // start only finishes first when it failed
+        await this.answer(
+            Promise.race([codeShown, started.then((ok) => (ok ? undefined : Promise.reject()))]),
+        );
+    }
+
+    /**
+     * Finishes pairing and leaves the TV connected.
+     *
+     * @param code the six characters shown on the TV
+     * @throws Error if the code is wrong or pairing was not started
+     */
+    async confirmCode(code: string): Promise<void> {
+        const typed = code.trim().toUpperCase();
+        if (!/^[0-9A-F]{6}$/.test(typed)) {
+            throw new Error('O código tem 6 letras e números');
+        }
+        if (!this.pairing) {
+            throw new Error('Comece o pareamento de novo');
+        }
+        const { tv, remote, started, ready } = this.pairing;
+        this.pairing = undefined;
+        if (!remote.sendCode(typed)) {
+            remote.stop();
+            throw new Error('Código incorreto. Comece o pareamento de novo');
+        }
+        await this.answer(started.then((ok) => (ok ? ready : Promise.reject())), remote);
+        await this.storage.save({ ...(await this.storage.load()), [tv.id]: remote.getCertificate() });
+        this.use(tv, remote);
+    }
+
+    /**
+     * Connects to a TV paired before.
+     *
+     * @param tv one of the discovered TVs
+     * @throws Error if it was never paired or does not answer
+     */
+    async connect(tv: Tv): Promise<void> {
+        const certificate = (await this.storage.load())?.[tv.id];
+        if (!certificate) {
+            throw new Error('Pareie a TV antes de conectar');
+        }
+        this.disconnect();
+        const { remote, ready } = this.open(tv, certificate);
+        await this.answer(
+            remote.start().then((ok) => (ok ? ready : Promise.reject())),
+            remote,
+        );
+        this.use(tv, remote);
+    }
+
+    /**
+     * Presses a button of the remote.
+     *
+     * @param key which button
+     * @throws Error if no TV is connected
+     */
+    sendKey(key: TvKey): void {
+        if (!this.remote) {
+            throw new Error('Conecte-se à TV primeiro');
+        }
+        this.remote.sendKey(TV_KEYS[key]);
+    }
+
+    /**
+     * Closes the connection and gives up a pairing in progress.
+     */
+    disconnect(): void {
+        this.remote?.stop();
+        this.pairing?.remote.stop();
+        this.remote = undefined;
+        this.pairing = undefined;
+    }
+
+    /**
+     * @param tv where to connect
+     * @param cert certificate of a paired TV; without it the TV asks for a code
+     * @returns the connection, not started, and a promise for when it accepts keys
+     */
+    private open(tv: Tv, cert?: TvCertificate): { remote: Remote; ready: Promise<void> } {
+        const remote = this.createRemote(tv.host, { cert, service_name: TV_CLIENT_NAME, model: TV_CLIENT_NAME });
+        // an 'error' event without a listener would stop the app
+        remote.on('error', () => {});
+        return { remote, ready: new Promise<void>((resolve) => remote.on('ready', resolve)) };
+    }
+
+    /**
+     * @param tv the TV now connected
+     * @param remote its connection
+     */
+    private use(tv: Tv, remote: Remote): void {
+        this.remote = remote;
+        remote.on('unpaired', async () => {
+            if (this.remote === remote) this.disconnect();
+            const certificates = { ...(await this.storage.load()) };
+            delete certificates[tv.id];
+            await this.storage.save(certificates);
+        });
+    }
+
+    /**
+     * Waits for the TV, giving up after a while.
+     *
+     * @param step what is expected from the TV
+     * @param remote connection to close on failure; by default the one being paired
+     * @throws Error with a message for the user
+     */
+    private async answer(step: Promise<unknown>, remote = this.pairing?.remote): Promise<void> {
+        let timer: NodeJS.Timeout | undefined;
+        const timeout = new Promise((_resolve, reject) => (timer = setTimeout(reject, TV_TIMEOUT_MS)));
+        try {
+            await Promise.race([step, timeout]);
+        } catch {
+            remote?.stop();
+            throw new Error(UNREACHABLE);
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+}
