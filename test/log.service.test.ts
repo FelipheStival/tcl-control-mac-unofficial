@@ -1,5 +1,5 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import log from 'log';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -68,4 +68,22 @@ test('para de gravar depois de parar', () => {
     log.error('depois');
 
     expect(read()).not.toContain('depois');
+});
+
+test('mantém os caminhos de arquivo, com o ~ no lugar da pasta do usuário', () => {
+    start();
+    log.error(`ENOENT: open '${homedir()}/Library/Application Support/tcl-control-mac/files/session.bin'`);
+    log.error('open /var/folders/ab/k3J9xQ2mZp7Lr4Tn8Vw1/T/logs-Ab12Cd/arquivo');
+    log.error('at /Applications/TCL.app/node_modules/@kud/androidtv-remote/dist/index.js:5');
+
+    expect(read()).toContain("'~/Library/Application Support/tcl-control-mac/files/session.bin'");
+    expect(read()).toContain('/var/folders/ab/k3J9xQ2mZp7Lr4Tn8Vw1/T/logs-Ab12Cd/arquivo');
+    expect(read()).toContain('node_modules/@kud/androidtv-remote/dist/index.js:5');
+});
+
+test('esconde chave com barras', () => {
+    start();
+    log.error('chave wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY fim');
+
+    expect(read()).toContain('chave [oculto] fim');
 });
