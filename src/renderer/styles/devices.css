@@ -96,3 +96,12 @@
     background: var(--color-success);
     box-shadow: 0 0 8px var(--color-success);
 }
+
+.devices .actions {
+    display: flex;
+    gap: 8px;
+}
+
+.devices .spinning .icon {
+    animation: spin 0.8s linear infinite;
+}

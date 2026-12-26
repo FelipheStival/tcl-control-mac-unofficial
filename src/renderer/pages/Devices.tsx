@@ -17,6 +17,7 @@ export function Devices({ onLogout }: { onLogout: () => void }) {
     const { devices, loading, error, load, loadPower, power, select } = useDeviceStore();
     const ready = !loading && !error;
     const [leaving, setLeaving] = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
 
     useEffect(() => {
         load();
@@ -28,14 +29,32 @@ export function Devices({ onLogout }: { onLogout: () => void }) {
         discover();
     }, [discover]);
 
+    async function refresh() {
+        setRefreshing(true);
+        await Promise.allSettled([load(), discover()]);
+        setRefreshing(false);
+    }
+
     return (
         <main className="screen devices">
             <header>
                 <h1>Aparelhos</h1>
                 {ready && (
-                    <Button variant="round" aria-label="Sair" title="Sair" onClick={() => setLeaving(true)}>
-                        <Icon name="signOut" />
-                    </Button>
+                    <div className="actions">
+                        <Button
+                            variant="round"
+                            className={refreshing ? 'spinning' : undefined}
+                            aria-label="Atualizar"
+                            title="Atualizar"
+                            disabled={refreshing}
+                            onClick={refresh}
+                        >
+                            <Icon name="refresh" />
+                        </Button>
+                        <Button variant="round" aria-label="Sair" title="Sair" onClick={() => setLeaving(true)}>
+                            <Icon name="signOut" />
+                        </Button>
+                    </div>
                 )}
             </header>
 

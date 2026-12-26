@@ -158,3 +158,20 @@ test('mostra as TVs encontradas na rede e escolhe a clicada', async () => {
 
     expect(useTvStore.getState().selected).toEqual(tvs[0]);
 });
+
+test('o botão de atualizar busca de novo os aparelhos e as TVs', async () => {
+    const one = { ok: true, devices: [{ id: '1', name: 'Sala', type: 'Split AC' }] };
+    const { listDevices } = monta(one, { ok: true, devices: [...one.devices, { id: '2', name: 'Quarto', type: 'Split AC' }] });
+    await screen.findByText('Sala');
+    tvs = [{ id: 'TV Quarto', name: 'TV Quarto', host: '192.168.0.9' }];
+    const button = screen.getByRole<HTMLButtonElement>('button', { name: 'Atualizar' });
+
+    fireEvent.click(button);
+    // no second search while this one is running
+    expect(button.disabled).toBe(true);
+
+    expect(await screen.findByText('Quarto')).toBeTruthy();
+    expect(await screen.findByText('TV Quarto')).toBeTruthy();
+    expect(listDevices).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(button.disabled).toBe(false));
+});
