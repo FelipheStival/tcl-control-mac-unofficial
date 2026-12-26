@@ -6,6 +6,11 @@ files:
   - out/**
   - assets/**
   - package.json
+# stops other programs from running their own code as this app, which can read its saved key
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
 mac:
   category: public.app-category.utilities
   target:
