@@ -53,3 +53,33 @@ button:disabled {
     margin: 0;
     color: #e5484d;
 }
+
+/* transition between screens: each one slides in as it appears */
+body {
+    overflow-x: hidden;
+}
+
+.page {
+    animation: page-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.page.from-right {
+    --page-offset: 40px;
+}
+
+.page.from-left {
+    --page-offset: -40px;
+}
+
+@keyframes page-in {
+    from {
+        opacity: 0;
+        transform: translateX(var(--page-offset, 0));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page {
+        animation: none;
+    }
+}

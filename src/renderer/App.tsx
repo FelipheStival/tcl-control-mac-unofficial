@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Page } from './components/Page';
 import { Control } from './pages/Control';
 import { Devices } from './pages/Devices';
 import { Login } from './pages/Login';
@@ -23,12 +24,24 @@ export function App() {
     }
 
     if (!connected) {
-        return <Login onSuccess={() => setConnected(true)} />;
+        return (
+            <Page key="login">
+                <Login onSuccess={() => setConnected(true)} />
+            </Page>
+        );
     }
 
     if (selected) {
-        return <Control device={selected} onBack={() => select(null)} />;
+        return (
+            <Page key="control" from="right">
+                <Control device={selected} onBack={() => select(null)} />
+            </Page>
+        );
     }
 
-    return <Devices onLogout={logout} />;
+    return (
+        <Page key="devices" from="left">
+            <Devices onLogout={logout} />
+        </Page>
+    );
 }
