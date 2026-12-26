@@ -25,14 +25,16 @@ tcl-control-mac/
 │   │   ├── jobs.ts            tarefas periódicas
 │   │   └── services/
 │   │       ├── session.service.ts  guarda o token
+│   │       ├── aws/                tudo que fala com a Amazon
+│   │       │   ├── aws.service.ts   chave temporária
+│   │       │   └── sigv4.ts         assina os pedidos
 │   │       ├── http/
 │   │       │   └── http.service.ts  pedidos HTTP com JSON
 │   │       └── tcl/                tudo que fala com a TCL
 │   │           ├── auth.service.ts    login
 │   │           ├── cloud.service.ts   endereços e tokens da nuvem
 │   │           ├── device.service.ts  lista os aparelhos
-│   │           ├── shadow.ts          lê e envia comandos
-│   │           └── sigv4.ts           assinatura da Amazon
+│   │           └── shadow.ts          lê e envia comandos
 │   ├── preload/
 │   │   └── preload.ts         ponte (window.ac)
 │   ├── renderer/              interface do painel (React)
