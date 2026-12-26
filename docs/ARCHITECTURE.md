@@ -2,6 +2,10 @@
 
 > Estrutura planejada. O código ainda será escrito.
 
+## Linguagem
+
+O projeto usa **TypeScript** em todo o código: `.ts` nos processos principal e `preload`, `.tsx` na interface em React.
+
 ## Estrutura de pastas
 
 ```
@@ -11,39 +15,40 @@ tcl-control-mac/
 │   └── ARCHITECTURE.md
 ├── src/
 │   ├── main/                  processo principal (segundo plano)
-│   │   ├── main.js            liga o app
-│   │   ├── tray.js            ícone e menu da barra de menu
-│   │   ├── window.js          janela do painel
-│   │   ├── ipc.js             atende os pedidos do painel
-│   │   ├── jobs.js            tarefas periódicas
+│   │   ├── main.ts            liga o app
+│   │   ├── tray.ts            ícone e menu da barra de menu
+│   │   ├── window.ts          janela do painel
+│   │   ├── ipc.ts             atende os pedidos do painel
+│   │   ├── jobs.ts            tarefas periódicas
 │   │   └── services/
-│   │       ├── SessionService.js
-│   │       ├── DeviceService.js
+│   │       ├── SessionService.ts
+│   │       ├── DeviceService.ts
 │   │       └── tcl/
-│   │           ├── auth.js    login e chave temporária
-│   │           ├── shadow.js  lê e envia comandos
-│   │           └── sigv4.js   assinatura da Amazon
+│   │           ├── auth.ts    login e chave temporária
+│   │           ├── shadow.ts  lê e envia comandos
+│   │           └── sigv4.ts   assinatura da Amazon
 │   ├── preload/
-│   │   └── preload.js         ponte (window.ac)
+│   │   └── preload.ts         ponte (window.ac)
 │   ├── renderer/              interface do painel (React)
 │   │   ├── index.html
-│   │   ├── main.jsx
-│   │   ├── App.jsx
+│   │   ├── main.tsx
+│   │   ├── App.tsx
 │   │   ├── pages/             telas: Login, Devices, Control
 │   │   ├── components/        peças: temperatura, modo
 │   │   ├── hooks/             lógica do React
 │   │   └── styles/            CSS
 │   └── shared/
-│       └── constants.js       valores usados pelos dois lados
+│       └── constants.ts       valores usados pelos dois lados
 ├── test/
 ├── package.json
+├── tsconfig.json              configuração do TypeScript
 └── README.md
 ```
 
 ## Caminho de um comando
 
 ```
-renderer → preload → ipc.js → services → nuvem da TCL → ar-condicionado
+renderer → preload → ipc.ts → services → nuvem da TCL → ar-condicionado
 ```
 
 ## Regras
