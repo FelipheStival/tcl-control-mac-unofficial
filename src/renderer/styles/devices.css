@@ -39,9 +39,6 @@
     place-items: center;
     width: 40px;
     height: 40px;
-    border-radius: 13px;
-    color: white;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 80%, white), var(--accent));
 }
 
 .screen.devices .badge .icon {
