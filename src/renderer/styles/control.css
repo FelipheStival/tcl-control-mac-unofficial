@@ -257,3 +257,15 @@ body:has(.control) {
 .control [role='alert'] {
     text-align: center;
 }
+
+.control .levels {
+    display: inline-grid;
+}
+
+.control .levels .icon {
+    grid-area: 1 / 1;
+}
+
+.control .levels .faded {
+    opacity: 0.25;
+}

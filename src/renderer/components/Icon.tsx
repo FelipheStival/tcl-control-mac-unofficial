@@ -1,28 +1,53 @@
-const PATHS = {
-    power: 'M12 3v9M7 6.3a8 8 0 1 0 10 0',
-    auto: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M8.5 16 12 8l3.500 8M9.800 13.500h4.400',
-    cool: 'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 6.500l2.500-2M9.500 19.500l2.500-2 2.500 2',
-    dry: 'M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11',
-    wind: 'M3 9h11a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7',
-    heat: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19',
-    fan: 'M12 12c0-5 1-8 3.500-8s2.500 5-3.500 8M12 12c5 0 8 1 8 3.500s-5 2.500-8-3.500M12 12c0 5-1 8-3.500 8s-2.500-5 3.500-8M12 12c-5 0-8-1-8-3.500s5-2.500 8 3.500',
-    mute: 'M4 9h4l5-4v14l-5-4H4zM17 9.500l5 5M22 9.500l-5 5',
-    turbo: 'M13 2 4 14h7l-1 8 9-12h-7z',
-    level1: 'M12.0 19v-4',
-    level2: 'M10.2 19v-4M13.8 19v-6',
-    level3: 'M8.4 19v-4M12.0 19v-6M15.6 19v-8',
-    level4: 'M6.6 19v-4M10.2 19v-6M13.8 19v-8M17.4 19v-10',
-    level5: 'M4.8 19v-4M8.4 19v-6M12.0 19v-8M15.6 19v-10M19.2 19v-12',
-    level6: 'M3.0 19v-4M6.6 19v-6M10.2 19v-8M13.8 19v-10M17.4 19v-12M21.0 19v-14',
-    thermometer: 'M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0',
+import {
+    CircleGauge,
+    Droplet,
+    Fan,
+    Power,
+    Signal,
+    SignalHigh,
+    SignalLow,
+    SignalMedium,
+    SignalZero,
+    Snowflake,
+    Sun,
+    Thermometer,
+    VolumeX,
+    Wind,
+    Zap,
+} from 'lucide-react';
+
+const ICONS = {
+    power: Power,
+    auto: CircleGauge,
+    cool: Snowflake,
+    dry: Droplet,
+    wind: Wind,
+    heat: Sun,
+    fan: Fan,
+    thermometer: Thermometer,
+    mute: VolumeX,
+    turbo: Zap,
+    level1: SignalZero,
+    level2: SignalLow,
+    level3: SignalMedium,
+    level4: SignalHigh,
+    level5: Signal,
+    // Lucide has no sixth step; only units with seven gears use it
+    level6: Signal,
 };
 
-export type IconName = keyof typeof PATHS;
+export type IconName = keyof typeof ICONS;
 
 export function Icon({ name }: { name: IconName }) {
+    const Glyph = ICONS[name];
+    if (!name.startsWith('level')) {
+        return <Glyph className="icon" />;
+    }
+    // the faded bars keep the low levels centred and show how far they go
     return (
-        <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d={PATHS[name]} />
-        </svg>
+        <span className="levels">
+            <Signal className="icon faded" />
+            <Glyph className="icon" />
+        </span>
     );
 }
