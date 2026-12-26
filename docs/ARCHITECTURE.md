@@ -57,3 +57,4 @@ renderer → preload → ipc.ts → services → nuvem da TCL → ar-condicionad
 - `renderer/` nunca importa nada de `main/`. Os pedidos passam pelo `preload`.
 - `shared/` não tem segredo nem acesso à internet.
 - O que precisa funcionar com o painel fechado fica em `main/`.
+- Cada interface fica no seu próprio arquivo, com o mesmo nome dela (`LoginInput.ts`).
