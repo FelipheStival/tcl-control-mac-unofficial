@@ -75,7 +75,7 @@ flowchart LR
 - **main:** continua rodando com o painel fechado; guarda o acesso e fala com os aparelhos.
 - **ipc:** recebe o pedido e chama um *service*. As regras ficam nos services, que são testados com TCL e TV de mentira.
 
-A árvore de pastas e as regras do código estão em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+A árvore de pastas e as regras do código estão na [documentação](docs/README.md).
 
 ## Como funciona o login
 
