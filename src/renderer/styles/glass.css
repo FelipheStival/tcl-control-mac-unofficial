@@ -74,7 +74,9 @@ body:has(.screen) {
     display: grid;
     place-items: center;
     padding: 24px;
-    background: rgb(0 0 0 / 40%);
+    /* what is behind stays visible, out of focus */
+    background: rgb(0 0 0 / 22%);
+    backdrop-filter: blur(10px);
 }
 
 .screen .dialog {
@@ -82,8 +84,8 @@ body:has(.screen) {
     box-sizing: border-box;
     padding: 18px;
     text-align: center;
-    /* solid enough to read over the list */
-    background: Canvas;
+    /* translucent, still solid enough to read over the list */
+    background: color-mix(in srgb, Canvas 72%, transparent);
 }
 
 .dialog h2 {
