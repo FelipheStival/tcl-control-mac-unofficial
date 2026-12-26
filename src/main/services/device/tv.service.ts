@@ -19,6 +19,13 @@ interface Remote {
 }
 type CreateRemote = (host: string, options: { cert?: TvCertificate; service_name: string; model: string }) => Remote;
 interface Finder {
+    // the socket inside bonjour-service, only to hear about its failures
+    server?: {
+        mdns: {
+            on(event: 'error' | 'warning', listener: (error: unknown) => void): unknown;
+            query(name: string, type: 'PTR', done: (error?: unknown) => void): void;
+        };
+    };
     find(
         options: { type: string },
         onUp: (service: { name: string; addresses?: string[] }) => void,
@@ -46,7 +53,7 @@ export class TvService {
         private readonly storage: Pick<StorageService<Certificates>, 'load' | 'save'>,
         private readonly known: Pick<StorageService<Tv[]>, 'load' | 'save'>,
         private readonly createRemote: CreateRemote = createAndroidRemote,
-        private readonly createFinder: () => Finder = () => new Bonjour({}, () => {}),
+        private readonly createFinder: () => Finder = () => new Bonjour({}, () => {}) as unknown as Finder,
     ) {}
 
     /**
@@ -82,6 +89,7 @@ export class TvService {
      */
     async discoverLocalTvs(): Promise<Tv[]> {
         const finder = this.createFinder();
+        this.reportSearchErrors(finder);
         const found = new Map<string, Tv>();
         const browser = finder.find({ type: TV_SERVICE_TYPE }, ({ name, addresses }) => {
             const host = addresses?.find((address) => /^\d+(\.\d+){3}$/.test(address));
@@ -99,6 +107,24 @@ export class TvService {
             await this.known.save(added.map((tv) => found.get(tv.id) ?? tv)).catch(() => {});
         }
         return [...found.values()].filter((tv) => !added.some(({ id }) => id === tv.id));
+    }
+
+    /**
+     * bonjour-service drops these errors, so a blocked network looked like "no TV".
+     *
+     * @param finder search about to start
+     */
+    private reportSearchErrors(finder: Finder): void {
+        const mdns = finder.server?.mdns;
+        if (!mdns) return;
+        const report = (what: string) => (error: unknown) => {
+            if (error) log.get('tv').error(`${what}: ${LogService.describe(error)}`);
+        };
+        // without a listener, an 'error' here would stop the app
+        mdns.on('error', report('search socket'));
+        mdns.on('warning', report('search socket'));
+        // one extra query, only to learn whether the network lets it out
+        mdns.query(`_${TV_SERVICE_TYPE}._tcp.local`, 'PTR', report('search could not be sent'));
     }
 
     /**
