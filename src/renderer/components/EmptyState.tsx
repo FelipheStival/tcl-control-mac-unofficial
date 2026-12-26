@@ -1,4 +1,4 @@
-import type { EmptyStateProps } from '../../shared/interfaces/EmptyStateProps';
+import type { EmptyStateProps } from '../interfaces/EmptyStateProps';
 import { Icon } from './Icon';
 
 /** Fills the rest of the screen when there is no device to show. */

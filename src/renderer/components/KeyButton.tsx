@@ -1,4 +1,4 @@
-import type { KeyButtonProps } from '../../shared/interfaces/KeyButtonProps';
+import type { KeyButtonProps } from '../interfaces/KeyButtonProps';
 import { Button } from './Button';
 import { Icon } from './Icon';
 

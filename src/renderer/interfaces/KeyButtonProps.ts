@@ -1,5 +1,5 @@
-import type { IconName } from '../../renderer/components/Icon';
-import type { TvKey } from './TvKey';
+import type { IconName } from '../components/Icon';
+import type { TvKey } from '../../shared/interfaces/TvKey';
 
 export interface KeyButtonProps {
     tvKey: TvKey;

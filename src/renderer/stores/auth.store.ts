@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { useDeviceStore } from './device.store';
-import type { AuthState } from '../../shared/interfaces/AuthState';
+import type { AuthState } from '../interfaces/AuthState';
 
 // only what the screens need; the token stays in the main process
 export const useAuthStore = create<AuthState>()((set) => ({

@@ -1,4 +1,4 @@
-import type { DirectionPadProps } from '../../shared/interfaces/DirectionPadProps';
+import type { DirectionPadProps } from '../interfaces/DirectionPadProps';
 import { Button } from './Button';
 import { KeyButton } from './KeyButton';
 

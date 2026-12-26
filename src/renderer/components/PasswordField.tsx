@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { PasswordFieldProps } from '../../shared/interfaces/PasswordFieldProps';
+import type { PasswordFieldProps } from '../interfaces/PasswordFieldProps';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { TextField } from './TextField';

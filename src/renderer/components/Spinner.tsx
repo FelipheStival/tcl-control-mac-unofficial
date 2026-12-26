@@ -1,4 +1,4 @@
-import type { SpinnerProps } from '../../shared/interfaces/SpinnerProps';
+import type { SpinnerProps } from '../interfaces/SpinnerProps';
 import { Icon } from './Icon';
 
 /** Activity indicator; the label is only read by screen readers. */

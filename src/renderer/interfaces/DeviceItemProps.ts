@@ -1,4 +1,4 @@
-import type { Device } from './Device';
+import type { Device } from '../../shared/interfaces/Device';
 
 export interface DeviceItemProps {
     device: Device;

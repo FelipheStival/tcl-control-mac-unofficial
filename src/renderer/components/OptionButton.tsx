@@ -1,4 +1,4 @@
-import type { OptionButtonProps } from '../../shared/interfaces/OptionButtonProps';
+import type { OptionButtonProps } from '../interfaces/OptionButtonProps';
 import { Button } from './Button';
 import { Icon } from './Icon';
 

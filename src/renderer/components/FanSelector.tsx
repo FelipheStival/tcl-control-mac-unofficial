@@ -1,5 +1,5 @@
 import { FAN_NAMES, GEAR_NAMES } from '../../shared/constants/ac';
-import type { FanSelectorProps } from '../../shared/interfaces/FanSelectorProps';
+import type { FanSelectorProps } from '../interfaces/FanSelectorProps';
 import { FanRow } from './FanRow';
 import type { IconName } from './Icon';
 import { OptionButton } from './OptionButton';

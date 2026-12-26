@@ -1,4 +1,4 @@
-import type { TvItemProps } from '../../shared/interfaces/TvItemProps';
+import type { TvItemProps } from '../interfaces/TvItemProps';
 import { Button } from './Button';
 import { Icon } from './Icon';
 

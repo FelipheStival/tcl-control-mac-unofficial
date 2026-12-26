@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { TvState } from '../../shared/interfaces/TvState';
+import type { TvState } from '../interfaces/TvState';
 
 export const useTvStore = create<TvState>()((set) => ({
     tvs: [],

@@ -1,4 +1,4 @@
-import type { ConfirmDialogProps } from '../../shared/interfaces/ConfirmDialogProps';
+import type { ConfirmDialogProps } from '../interfaces/ConfirmDialogProps';
 import { Button } from './Button';
 import { Card } from './Card';
 

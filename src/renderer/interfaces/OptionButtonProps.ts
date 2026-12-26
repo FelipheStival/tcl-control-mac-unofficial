@@ -1,4 +1,4 @@
-import type { IconName } from '../../renderer/components/Icon';
+import type { IconName } from '../components/Icon';
 
 export interface OptionButtonProps {
     icon: IconName;

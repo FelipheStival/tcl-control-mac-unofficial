@@ -1,4 +1,4 @@
-import type { DeviceItemProps } from '../../shared/interfaces/DeviceItemProps';
+import type { DeviceItemProps } from '../interfaces/DeviceItemProps';
 import { Button } from './Button';
 import { Icon } from './Icon';
 

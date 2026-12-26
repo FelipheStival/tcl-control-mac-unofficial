@@ -1,4 +1,4 @@
-import type { TextFieldProps } from '../../shared/interfaces/TextFieldProps';
+import type { TextFieldProps } from '../interfaces/TextFieldProps';
 import { Icon } from './Icon';
 
 /** An input with an icon; the label is also shown as the placeholder. */

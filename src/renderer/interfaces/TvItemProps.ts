@@ -1,4 +1,4 @@
-import type { Tv } from './Tv';
+import type { Tv } from '../../shared/interfaces/Tv';
 
 export interface TvItemProps {
     tv: Tv;

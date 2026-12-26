@@ -1,4 +1,4 @@
-import type { PageProps } from '../../shared/interfaces/PageProps';
+import type { PageProps } from '../interfaces/PageProps';
 
 /** Wraps a screen so it animates in; give each screen its own key. */
 export function Page({ from, children }: PageProps) {

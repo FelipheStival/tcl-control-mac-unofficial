@@ -1,5 +1,5 @@
 import { MODE_NAMES } from '../../shared/constants/ac';
-import type { ModeSelectorProps } from '../../shared/interfaces/ModeSelectorProps';
+import type { ModeSelectorProps } from '../interfaces/ModeSelectorProps';
 import type { IconName } from './Icon';
 import { OptionButton } from './OptionButton';
 import { Section } from './Section';

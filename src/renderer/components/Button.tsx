@@ -1,4 +1,4 @@
-import type { ButtonProps } from '../../shared/interfaces/ButtonProps';
+import type { ButtonProps } from '../interfaces/ButtonProps';
 
 export function Button({ variant, className, type = 'button', ...props }: ButtonProps) {
     const classes = [variant, className].filter(Boolean).join(' ');

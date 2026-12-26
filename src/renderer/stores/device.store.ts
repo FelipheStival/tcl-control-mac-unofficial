@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { DeviceState } from '../../shared/interfaces/DeviceState';
+import type { DeviceState } from '../interfaces/DeviceState';
 
 export const useDeviceStore = create<DeviceState>()((set, get) => ({
     devices: [],

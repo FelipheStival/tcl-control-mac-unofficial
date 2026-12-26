@@ -1,4 +1,4 @@
-import type { CardProps } from '../../shared/interfaces/CardProps';
+import type { CardProps } from '../interfaces/CardProps';
 
 /** A translucent "glass" block. */
 export function Card({ className, ...props }: CardProps) {

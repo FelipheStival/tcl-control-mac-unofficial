@@ -1,4 +1,4 @@
-import type { SectionProps } from '../../shared/interfaces/SectionProps';
+import type { SectionProps } from '../interfaces/SectionProps';
 import { Card } from './Card';
 
 /** A title followed by a card with a group of options. */

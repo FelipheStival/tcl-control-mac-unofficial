@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { MAX_TEMPERATURE, MIN_TEMPERATURE } from '../../shared/constants/ac';
-import type { ThermostatProps } from '../../shared/interfaces/ThermostatProps';
+import type { ThermostatProps } from '../interfaces/ThermostatProps';
 
 // the dial is an arc of 270 degrees that starts at the bottom left
 const START = 135;

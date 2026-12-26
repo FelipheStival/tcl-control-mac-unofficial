@@ -1,4 +1,4 @@
-import type { ConnectionErrorProps } from '../../shared/interfaces/ConnectionErrorProps';
+import type { ConnectionErrorProps } from '../interfaces/ConnectionErrorProps';
 import { Button } from './Button';
 import { Icon } from './Icon';
 

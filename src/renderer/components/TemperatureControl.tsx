@@ -1,5 +1,5 @@
 import { MAX_TEMPERATURE, MIN_TEMPERATURE, TEMPERATURE_DEBOUNCE_MS } from '../../shared/constants/ac';
-import type { TemperatureControlProps } from '../../shared/interfaces/TemperatureControlProps';
+import type { TemperatureControlProps } from '../interfaces/TemperatureControlProps';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { Thermostat } from './Thermostat';
