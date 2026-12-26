@@ -1,7 +1,7 @@
 import type { IpcMain } from 'electron';
 import { expect, test, vi } from 'vitest';
 import { registerIpc } from '../src/main/ipc/ipc';
-import { DEVICES_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../src/shared/constants/ipc';
+import { DEVICES_CHANNEL, READ_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../src/shared/constants/ipc';
 import type { LoginInput } from '../src/shared/interfaces/LoginInput';
 
 const input = { email: 'pessoa@exemplo.com', password: 'abc' };
@@ -25,10 +25,10 @@ function monta() {
         clear: vi.fn(async () => {}),
     };
     const cloud = { connect: vi.fn(async () => cloudSession) };
-    const devices = { list: vi.fn(async () => [device]) };
+    const devices = { list: vi.fn(async () => [device]), read: vi.fn(async () => ({ power: true })) };
     registerIpc({ handle: (channel, listener) => void handlers.set(channel, listener) }, auth, sessions, cloud, devices);
     const lista = () => handlers.get(DEVICES_CHANNEL)!({} as never);
-    const chama = (channel: string) => handlers.get(channel)!({} as never);
+    const chama = (channel: string, ...args: unknown[]) => handlers.get(channel)!({} as never, ...args);
     const pede = (data: LoginInput) => handlers.get(LOGIN_CHANNEL)!({} as never, data);
     return { auth, sessions, cloud, devices, pede, lista, chama };
 }
@@ -96,4 +96,18 @@ test('apaga a sessão ao sair', async () => {
     await chama(LOGOUT_CHANNEL);
 
     expect(sessions.clear).toHaveBeenCalled();
+});
+
+test('lê o estado do aparelho pedido', async () => {
+    const { devices, chama } = monta();
+
+    await expect(chama(READ_CHANNEL, '1')).resolves.toEqual({ ok: true, state: { power: true } });
+    expect(devices.read).toHaveBeenCalledWith(cloudSession, '1');
+});
+
+test('devolve a mensagem quando a leitura falha', async () => {
+    const { devices, chama } = monta();
+    devices.read.mockRejectedValue(new Error('Aparelho incompatível ou sem acesso'));
+
+    await expect(chama(READ_CHANNEL, '1')).resolves.toEqual({ ok: false, error: 'Aparelho incompatível ou sem acesso' });
 });

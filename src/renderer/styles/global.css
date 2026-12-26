@@ -62,14 +62,21 @@ ul {
     list-style: none;
 }
 
-li {
+main button.device {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 10px 12px;
-    border: 1px solid GrayText;
-    border-radius: 8px;
+    width: 100%;
+    margin: 0;
     text-align: left;
+    background: transparent;
+    color: inherit;
+    border-color: GrayText;
+}
+
+.temperature {
+    margin: 0;
+    font-size: 56px;
 }
 
 small {

@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { DEVICES_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../src/shared/constants/ipc';
+import { DEVICES_CHANNEL, READ_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../src/shared/constants/ipc';
 
 const electron = vi.hoisted(() => ({
     contextBridge: { exposeInMainWorld: vi.fn() },
@@ -12,7 +12,7 @@ test('expõe só os pedidos conhecidos em window.ac e os encaminha ao processo p
 
     const [name, api] = electron.contextBridge.exposeInMainWorld.mock.calls[0]!;
     expect(name).toBe('ac');
-    expect(Object.keys(api)).toEqual(['login', 'listDevices', 'hasSession', 'logout']);
+    expect(Object.keys(api)).toEqual(['login', 'listDevices', 'hasSession', 'logout', 'readDevice']);
 
     const input = { email: 'pessoa@exemplo.com', password: 'abc' };
     await expect(api.login(input)).resolves.toEqual({ ok: true });
@@ -26,4 +26,7 @@ test('expõe só os pedidos conhecidos em window.ac e os encaminha ao processo p
 
     await api.logout();
     expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(LOGOUT_CHANNEL);
+
+    await api.readDevice('DEV1');
+    expect(electron.ipcRenderer.invoke).toHaveBeenLastCalledWith(READ_CHANNEL, 'DEV1');
 });

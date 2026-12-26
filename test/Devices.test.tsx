@@ -11,7 +11,7 @@ afterEach(cleanup);
 function monta(...results: DeviceListResult[]) {
     const listDevices = vi.fn<() => Promise<DeviceListResult>>();
     for (const result of results) listDevices.mockResolvedValueOnce(result);
-    window.ac = { login: vi.fn(), listDevices, hasSession: vi.fn(), logout: vi.fn() };
+    window.ac = { login: vi.fn(), listDevices, hasSession: vi.fn(), logout: vi.fn(), readDevice: vi.fn() };
     const onLogout = vi.fn();
     render(<Devices onLogout={onLogout} />);
     return { listDevices, onLogout };
@@ -59,4 +59,13 @@ test('tem o botão Sair também quando a lista dá certo', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }));
 
     expect(onLogout).toHaveBeenCalled();
+});
+
+test('escolhe o aparelho clicado', async () => {
+    const device = { id: '1', name: 'Sala', type: 'Split AC' };
+    monta({ ok: true, devices: [device] });
+
+    fireEvent.click(await screen.findByRole('button', { name: /Sala/ }));
+
+    expect(useDeviceStore.getState().selected).toEqual(device);
 });

@@ -1,5 +1,6 @@
 import type { IpcMain } from 'electron';
-import { DEVICES_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../../shared/constants/ipc';
+import { DEVICES_CHANNEL, READ_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../../shared/constants/ipc';
+import type { AcStateResult } from '../../shared/interfaces/AcStateResult';
 import type { DeviceListResult } from '../../shared/interfaces/DeviceListResult';
 import type { LoginInput } from '../../shared/interfaces/LoginInput';
 import type { LoginResult } from '../../shared/interfaces/LoginResult';
@@ -22,7 +23,7 @@ export function registerIpc(
     auth: Pick<AuthService, 'login'>,
     sessions: Pick<SessionService, 'save' | 'load' | 'clear'>,
     cloud: Pick<CloudService, 'connect'>,
-    devices: Pick<DeviceService, 'list'>,
+    devices: Pick<DeviceService, 'list' | 'read'>,
 ): void {
     // the session never goes back to the panel, only whether it worked
     ipcMain.handle(LOGIN_CHANNEL, async (_event, input: LoginInput): Promise<LoginResult> => {
@@ -50,6 +51,18 @@ export function registerIpc(
             return { ok: true, devices: await devices.list(await cloud.connect(session)) };
         } catch (error) {
             return { ok: false, devices: [], error: error instanceof Error ? error.message : 'Erro inesperado' };
+        }
+    });
+
+    ipcMain.handle(READ_CHANNEL, async (_event, deviceId: string): Promise<AcStateResult> => {
+        try {
+            const session = await sessions.load();
+            if (!session) {
+                return { ok: false, error: 'Entre na sua conta de novo' };
+            }
+            return { ok: true, state: await devices.read(await cloud.connect(session), deviceId) };
+        } catch (error) {
+            return { ok: false, error: error instanceof Error ? error.message : 'Erro inesperado' };
         }
     });
 }

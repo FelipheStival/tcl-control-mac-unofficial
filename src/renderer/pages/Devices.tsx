@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useDeviceStore } from '../stores/device.store';
 
 export function Devices({ onLogout }: { onLogout: () => void }) {
-    const { devices, loading, error, load } = useDeviceStore();
+    const { devices, loading, error, load, select } = useDeviceStore();
 
     useEffect(() => {
         load();
@@ -28,8 +28,10 @@ export function Devices({ onLogout }: { onLogout: () => void }) {
                 <ul>
                     {devices.map((device) => (
                         <li key={device.id}>
-                            <strong>{device.name}</strong>
-                            <small>{device.type}</small>
+                            <button type="button" className="device" onClick={() => select(device)}>
+                                <strong>{device.name}</strong>
+                                <small>{device.type}</small>
+                            </button>
                         </li>
                     ))}
                 </ul>
