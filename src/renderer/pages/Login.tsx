@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { Button } from '../components/Button';
+import { ErrorMessage } from '../components/ErrorMessage';
 
 export function Login({ onSuccess }: { onSuccess: () => void }) {
     const [email, setEmail] = useState('');
@@ -36,10 +38,10 @@ export function Login({ onSuccess }: { onSuccess: () => void }) {
                 Senha
                 <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </label>
-            {error && <p role="alert">{error}</p>}
-            <button type="submit" disabled={loading}>
+            <ErrorMessage>{error}</ErrorMessage>
+            <Button type="submit" disabled={loading}>
                 {loading ? 'Entrando…' : 'Entrar'}
-            </button>
+            </Button>
         </form>
     );
 }

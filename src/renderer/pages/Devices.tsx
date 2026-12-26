@@ -1,4 +1,7 @@
 import { useEffect } from 'react';
+import { Button } from '../components/Button';
+import { DeviceItem } from '../components/DeviceItem';
+import { ErrorMessage } from '../components/ErrorMessage';
 import { useDeviceStore } from '../stores/device.store';
 
 export function Devices({ onLogout }: { onLogout: () => void }) {
@@ -14,32 +17,27 @@ export function Devices({ onLogout }: { onLogout: () => void }) {
             {loading && <p>Buscando aparelhos…</p>}
             {!loading && error && (
                 <>
-                    <p role="alert">{error}</p>
-                    <button type="button" onClick={load}>
+                    <ErrorMessage>{error}</ErrorMessage>
+                    <Button onClick={load}>
                         Tentar de novo
-                    </button>
-                    <button type="button" onClick={onLogout}>
+                    </Button>
+                    <Button onClick={onLogout}>
                         Entrar de novo
-                    </button>
+                    </Button>
                 </>
             )}
             {!loading && !error && devices.length === 0 && <p>Nenhum ar-condicionado na conta</p>}
             {!loading && !error && (
                 <ul>
                     {devices.map((device) => (
-                        <li key={device.id}>
-                            <button type="button" className="device" onClick={() => select(device)}>
-                                <strong>{device.name}</strong>
-                                <small>{device.type}</small>
-                            </button>
-                        </li>
+                        <DeviceItem key={device.id} device={device} onSelect={select} />
                     ))}
                 </ul>
             )}
             {!loading && !error && (
-                <button type="button" onClick={onLogout}>
+                <Button onClick={onLogout}>
                     Sair
-                </button>
+                </Button>
             )}
         </main>
     );
