@@ -4,6 +4,9 @@ import { DEVICES_FILE, FILES_DIR, SESSION_FILE, TV_FILE, TV_LIST_FILE } from '..
 import { registerIpc } from './ipc/ipc';
 import { registerTvIpc } from './ipc/tv.ipc';
 import { AuthService } from './services/tcl/auth.service';
+import { AccountService } from './services/account.service';
+import { DeviceListService } from './services/device/device-list.service';
+import { CloudAccessService } from './services/tcl/cloud-access.service';
 import { SessionService } from './services/session.service';
 import { CloudService } from './services/tcl/cloud.service';
 import { AcService } from './services/device/ac.service';
@@ -20,14 +23,11 @@ function start(): void {
 
     const file = (name: string) => join(app.getPath('userData'), FILES_DIR, name);
     const sessions = new SessionService(file(SESSION_FILE), safeStorage);
-    registerIpc(
-        ipcMain,
-        new AuthService(),
-        sessions,
-        new CloudService(),
-        new AcService(),
-        new StorageService(file(DEVICES_FILE), safeStorage),
-    );
+    const devices = new AcService();
+    const access = new CloudAccessService(sessions, new CloudService());
+    const list = new DeviceListService(access, devices, new StorageService(file(DEVICES_FILE), safeStorage));
+    const account = new AccountService(new AuthService(), sessions, access, list);
+    registerIpc(ipcMain, account, list, access, devices);
     registerTvIpc(
         ipcMain,
         new TvService(new StorageService(file(TV_FILE), safeStorage), new StorageService(file(TV_LIST_FILE), safeStorage)),

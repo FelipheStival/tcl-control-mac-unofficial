@@ -13,8 +13,7 @@ function monta(paired: boolean) {
         savedTvs: vi.fn(async () => [tv]),
         addTv: vi.fn(async () => {}),
         removeTv: vi.fn(async () => {}),
-        isPaired: vi.fn(async () => paired),
-        pair: vi.fn(async () => {}),
+        open: vi.fn(async () => !paired),
         confirmCode: vi.fn(async () => {}),
         connect: vi.fn(async () => {}),
         sendKey: vi.fn(),
@@ -37,21 +36,12 @@ test('entrega as TVs encontradas, ou nenhuma se a busca falhar', async () => {
     expect(tvs.removeTv).toHaveBeenCalledWith(tv.id);
 });
 
-test('abrir uma TV pareada conecta', async () => {
-    const { tvs, ask } = monta(true);
+test('abrir uma TV diz se ela pede o código', async () => {
+    const known = monta(true);
+    await expect(known.ask(TV_OPEN_CHANNEL, tv)).resolves.toEqual({ ok: true });
+    expect(known.tvs.open).toHaveBeenCalledWith(tv);
 
-    await expect(ask(TV_OPEN_CHANNEL, tv)).resolves.toEqual({ ok: true });
-
-    expect(tvs.connect).toHaveBeenCalledWith(tv);
-    expect(tvs.pair).not.toHaveBeenCalled();
-});
-
-test('abrir uma TV nova começa o pareamento e pede o código', async () => {
-    const { tvs, ask } = monta(false);
-
-    await expect(ask(TV_OPEN_CHANNEL, tv)).resolves.toEqual({ ok: true, needsCode: true });
-
-    expect(tvs.pair).toHaveBeenCalledWith(tv);
+    await expect(monta(false).ask(TV_OPEN_CHANNEL, tv)).resolves.toEqual({ ok: true, needsCode: true });
 });
 
 test('passa o código e a tecla, e devolve a mensagem de erro', async () => {

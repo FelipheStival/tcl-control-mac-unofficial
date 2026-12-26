@@ -107,6 +107,22 @@ export class TvService {
     }
 
     /**
+     * Connects to a paired TV, or starts pairing with a new one.
+     *
+     * @param tv one of the discovered TVs
+     * @returns whether the TV is showing a code that must be typed
+     * @throws Error if the TV does not answer
+     */
+    async open(tv: Tv): Promise<boolean> {
+        if (await this.isPaired(tv)) {
+            await this.connect(tv);
+            return false;
+        }
+        await this.pair(tv);
+        return true;
+    }
+
+    /**
      * Starts pairing: the TV shows a code, to be passed to confirmCode.
      *
      * @param tv one of the discovered TVs
@@ -114,7 +130,7 @@ export class TvService {
      */
     async pair(tv: Tv): Promise<void> {
         this.disconnect();
-        const { remote, ready } = this.open(tv);
+        const { remote, ready } = this.createLink(tv);
         const codeShown = new Promise<void>((resolve) => remote.on('secret', resolve));
         const started = remote.start().catch(() => false);
         this.pairing = { tv, remote, started, ready };
@@ -162,7 +178,7 @@ export class TvService {
             throw new Error('Pareie a TV antes de conectar');
         }
         this.disconnect();
-        const { remote, ready } = this.open(tv, certificate);
+        const { remote, ready } = this.createLink(tv, certificate);
         await this.answer(
             remote.start().then((ok) => (ok ? ready : Promise.reject())),
             remote,
@@ -198,7 +214,7 @@ export class TvService {
      * @param cert certificate of a paired TV; without it the TV asks for a code
      * @returns the connection, not started, and a promise for when it accepts keys
      */
-    private open(tv: Tv, cert?: TvCertificate): { remote: Remote; ready: Promise<void> } {
+    private createLink(tv: Tv, cert?: TvCertificate): { remote: Remote; ready: Promise<void> } {
         const remote = this.createRemote(tv.host, { cert, service_name: TV_CLIENT_NAME, model: TV_CLIENT_NAME });
         // an 'error' event without a listener would stop the app
         remote.on('error', () => {});

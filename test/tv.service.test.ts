@@ -207,3 +207,13 @@ test('remove uma TV da lista sem desfazer o pareamento', async () => {
     await expect(service.savedTvs()).resolves.toEqual([]);
     expect(storage.save).not.toHaveBeenCalled();
 });
+
+test('abrir conecta uma TV pareada, ou pede o código de uma nova', async () => {
+    const { service, createRemote } = monta({ saved: { 'Sala TV': certificate } });
+
+    await expect(service.open(tv)).resolves.toBe(false);
+    await expect(service.open({ ...tv, id: 'Outra' })).resolves.toBe(true);
+
+    expect(createRemote.mock.calls[0]![1].cert).toEqual(certificate);
+    expect(createRemote.mock.calls[1]![1].cert).toBeUndefined();
+});

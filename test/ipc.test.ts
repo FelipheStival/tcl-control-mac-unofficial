@@ -1,6 +1,9 @@
 import type { IpcMain } from 'electron';
 import { expect, test, vi } from 'vitest';
 import { registerIpc } from '../src/main/ipc/ipc';
+import { AccountService } from '../src/main/services/account.service';
+import { DeviceListService } from '../src/main/services/device/device-list.service';
+import { CloudAccessService } from '../src/main/services/tcl/cloud-access.service';
 import { DEVICES_CHANNEL, READ_CHANNEL, SEND_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL, DEVICES_ADD_CHANNEL, DEVICES_SEARCH_CHANNEL, DEVICES_REMOVE_CHANNEL } from '../src/shared/constants/ipc';
 import type { LoginInput } from '../src/shared/interfaces/LoginInput';
 
@@ -36,7 +39,10 @@ function monta() {
         save: vi.fn(async (list: (typeof device)[]) => void (stored = list)),
         clear: vi.fn(async () => void (stored = null)),
     };
-    registerIpc({ handle: (channel, listener) => void handlers.set(channel, listener) }, auth, sessions, cloud, devices, saved);
+    const access = new CloudAccessService(sessions, cloud);
+    const list = new DeviceListService(access, devices, saved);
+    const account = new AccountService(auth, sessions, access, list);
+    registerIpc({ handle: (channel, listener) => void handlers.set(channel, listener) }, account, list, access, devices);
     const lista = () => handlers.get(DEVICES_CHANNEL)!({} as never);
     const chama = (channel: string, ...args: unknown[]) => handlers.get(channel)!({} as never, ...args);
     const pede = (data: LoginInput) => handlers.get(LOGIN_CHANNEL)!({} as never, data);

@@ -13,12 +13,12 @@ import type { TvService } from '../services/device/tv.service';
  */
 export function registerTvIpc(
     ipcMain: Pick<IpcMain, 'handle'>,
-    tvs: Pick<TvService, 'savedTvs' | 'addTv' | 'removeTv' | 'discoverLocalTvs' | 'isPaired' | 'pair' | 'confirmCode' | 'connect' | 'sendKey'>,
+    tvs: Pick<TvService, 'savedTvs' | 'addTv' | 'removeTv' | 'discoverLocalTvs' | 'open' | 'confirmCode' | 'sendKey'>,
 ): void {
-    async function result(action: () => unknown, extra?: Partial<TvResult>): Promise<TvResult> {
+    async function result(action: () => unknown): Promise<TvResult> {
         try {
             await action();
-            return { ok: true, ...extra };
+            return { ok: true };
         } catch (error) {
             return { ok: false, error: error instanceof Error ? error.message : 'Algo deu errado. Tente de novo' };
         }
@@ -32,11 +32,11 @@ export function registerTvIpc(
 
     ipcMain.handle(TV_REMOVE_CHANNEL, (_event, tvId: string) => tvs.removeTv(tvId));
 
-    ipcMain.handle(TV_OPEN_CHANNEL, async (_event, tv: Tv) =>
-        (await tvs.isPaired(tv))
-            ? result(() => tvs.connect(tv))
-            : result(() => tvs.pair(tv), { needsCode: true }),
-    );
+    ipcMain.handle(TV_OPEN_CHANNEL, async (_event, tv: Tv): Promise<TvResult> => {
+        let needsCode = false;
+        const answer = await result(async () => (needsCode = await tvs.open(tv)));
+        return needsCode ? { ...answer, needsCode } : answer;
+    });
 
     ipcMain.handle(TV_CONFIRM_CHANNEL, (_event, code: string) => result(() => tvs.confirmCode(code)));
 
