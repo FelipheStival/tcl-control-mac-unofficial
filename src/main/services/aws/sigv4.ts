@@ -1,8 +1,6 @@
 import { createHash, createHmac } from 'node:crypto';
+import { ALGORITHM, SIGNED_HEADERS } from '../../../shared/constants/aws';
 import type { SignRequest } from '../../../shared/interfaces/SignRequest';
-
-const ALGORITHM = 'AWS4-HMAC-SHA256';
-const SIGNED_HEADERS = 'host;x-amz-date;x-amz-security-token';
 
 const sha256 = (data: string) => createHash('sha256').update(data).digest('hex');
 const hmac = (key: string | Buffer, data: string) => createHmac('sha256', key).update(data).digest();
