@@ -42,7 +42,7 @@ test.each(['sem-pontos', 'a.!!!.c', jwt({})])('recusa um token sem identidade: %
     const fake = responde(answer);
 
     await expect(new AwsService(fake).getCredentials({ ...cloud, cognitoToken: token })).rejects.toThrow(
-        'Token da nuvem inválido',
+        'Não foi possível conectar ao aparelho. Tente de novo em instantes',
     );
     expect(fake).not.toHaveBeenCalled();
 });
@@ -51,14 +51,14 @@ test('não envia o token para um endereço montado com uma região estranha', as
     const fake = responde(answer);
 
     await expect(new AwsService(fake).getCredentials({ ...cloud, region: 'x.exemplo.com/' })).rejects.toThrow(
-        'Região da nuvem inválida',
+        'Não foi possível conectar ao aparelho. Tente de novo em instantes',
     );
     expect(fake).not.toHaveBeenCalled();
 });
 
 test('avisa quando a Amazon não devolve a chave', async () => {
     await expect(new AwsService(responde({ message: 'x' })).getCredentials(cloud)).rejects.toThrow(
-        'A Amazon não devolveu a chave',
+        'Não foi possível conectar ao aparelho. Tente de novo em instantes',
     );
 });
 

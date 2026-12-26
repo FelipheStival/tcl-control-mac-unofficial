@@ -23,18 +23,21 @@ export class AuthService {
     async login(input: LoginInput): Promise<Session> {
         const response = await this.sendLogin(input);
         if (!response.ok) {
-            throw new Error(`Erro da TCL: HTTP ${response.status}`);
+            console.error(`login: HTTP ${response.status}`);
+            throw new Error('O serviço está indisponível no momento. Tente de novo em instantes');
         }
 
         const data = await response.json().catch(() => null);
         if (!data) {
-            throw new Error('A TCL respondeu algo inesperado');
+            throw new Error('Não foi possível entrar agora. Tente de novo em instantes');
         }
         if (data.status !== 1) {
-            throw new Error(`Login recusado (status ${data.status}) ${data.msg ?? data.message ?? ''}`.trim());
+            // the code means nothing to the user; it stays in the log
+            console.error(`login refused: status ${data.status}`);
+            throw new Error('Credenciais inválidas. Confira o e-mail e a senha');
         }
         if (!data.token || !data.user?.username) {
-            throw new Error('A TCL não devolveu a sessão');
+            throw new Error('Não foi possível entrar agora. Tente de novo em instantes');
         }
 
         return { user: data.user.username, token: data.token };
@@ -74,7 +77,7 @@ export class AuthService {
                 signal: AbortSignal.timeout(15_000),
             });
         } catch {
-            throw new Error('Sem conexão com a TCL');
+            throw new Error('Sem conexão. Verifique sua internet e tente de novo');
         }
     }
 }

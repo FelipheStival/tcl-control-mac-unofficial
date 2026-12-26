@@ -93,11 +93,12 @@ export class HttpService {
                 signal: AbortSignal.timeout(15_000),
             });
         } catch {
-            throw new Error('Sem conexão com o servidor');
+            throw new Error('Sem conexão. Verifique sua internet e tente de novo');
         }
 
         if (!response.ok) {
-            throw new Error(`Erro do servidor: HTTP ${response.status}`);
+            console.error(`${method} ${new URL(url).host}: HTTP ${response.status}`);
+            throw new Error('O serviço está indisponível no momento. Tente de novo em instantes', { cause: response.status });
         }
         if (response.status === 204) {
             return null as T;
@@ -105,7 +106,7 @@ export class HttpService {
 
         const data = await response.json().catch(() => null);
         if (!data) {
-            throw new Error('O servidor respondeu algo inesperado');
+            throw new Error('O serviço está indisponível no momento. Tente de novo em instantes');
         }
         return data as T;
     }

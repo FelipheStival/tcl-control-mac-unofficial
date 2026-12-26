@@ -43,7 +43,7 @@ export class DeviceService {
             ...this.signedHeaders(cloud.saasToken),
         });
         if (!Array.isArray(answer.data)) {
-            throw new Error('A TCL respondeu algo inesperado');
+            throw new Error('Não foi possível buscar os aparelhos. Tente de novo em instantes');
         }
 
         return answer.data.filter((item: any) => this.isAirConditioner(item)).map((item: any) => this.toDevice(item));
@@ -81,7 +81,7 @@ export class DeviceService {
 
         const unknown = (value: number | undefined, names: string[]) => value !== undefined && !(value in names);
         if (unknown(mode, MODE_NAMES) || unknown(fan, FAN_NAMES)) {
-            throw new Error('Valor inválido para o aparelho');
+            throw new Error('Essa opção não está disponível neste aparelho');
         }
 
         const current = await this.readProperties(cloud, deviceId);
@@ -154,8 +154,8 @@ export class DeviceService {
         try {
             return body ? await this.http.post(url, body, headers) : await this.http.get(url, headers);
         } catch (error) {
-            if (error instanceof Error && error.message.endsWith('HTTP 403')) {
-                throw new Error('Aparelho incompatível ou sem acesso');
+            if (error instanceof Error && error.cause === 403) {
+                throw new Error('Este aparelho não é compatível ou você não tem acesso a ele');
             }
             throw error;
         }

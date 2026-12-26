@@ -63,6 +63,6 @@ test('apaga a sessão, mesmo que já não exista', async () => {
 test('não salva quando a criptografia não está disponível', async () => {
     const service = new SessionService(file, { ...encryptor, isEncryptionAvailable: () => false });
 
-    await expect(service.save(session)).rejects.toThrow('Criptografia indisponível');
+    await expect(service.save(session)).rejects.toThrow('Não foi possível salvar seu acesso');
     await expect(readFile(file)).rejects.toThrow();
 });

@@ -32,7 +32,7 @@ export class CloudService {
         const { cloud_url: cloudUrl, device_url: deviceUrl, cloud_region: region } = urls.data ?? {};
         // the token is sent to these addresses, so only https is accepted
         if (!cloudUrl?.startsWith('https://') || !deviceUrl?.startsWith('https://') || !region) {
-            throw new Error('A TCL não devolveu o endereço da nuvem');
+            throw new Error('Não foi possível conectar à sua conta. Tente de novo em instantes');
         }
 
         const tokens = await this.http.post(
@@ -43,7 +43,7 @@ export class CloudService {
         const saasToken = tokens.data?.saas_token ?? tokens.data?.saasToken;
         const cognitoToken = tokens.data?.cognito_token ?? tokens.data?.cognitoToken;
         if (!saasToken || !cognitoToken) {
-            throw new Error('Sessão expirada: entre de novo');
+            throw new Error('Sua sessão expirou. Entre de novo');
         }
 
         return { cloudUrl, deviceUrl, region, saasToken, cognitoToken };

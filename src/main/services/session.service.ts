@@ -24,7 +24,7 @@ export class SessionService {
      */
     async save(session: Session): Promise<void> {
         if (!this.encryptor.isEncryptionAvailable()) {
-            throw new Error('Criptografia indisponível: a sessão não foi salva');
+            throw new Error('Não foi possível salvar seu acesso neste Mac');
         }
         await mkdir(dirname(this.file), { recursive: true });
         const data = this.encryptor.encryptString(JSON.stringify(session));

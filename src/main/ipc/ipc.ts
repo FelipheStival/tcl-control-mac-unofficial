@@ -52,7 +52,7 @@ export function registerIpc(
         try {
             return { ok: true, state: await withCloud(action) };
         } catch (error) {
-            return { ok: false, error: error instanceof Error ? error.message : 'Erro inesperado' };
+            return { ok: false, error: error instanceof Error ? error.message : 'Algo deu errado. Tente de novo' };
         }
     }
 
@@ -66,7 +66,7 @@ export function registerIpc(
             await sessions.save(await auth.login(input));
             return { ok: true };
         } catch (error) {
-            return { ok: false, error: error instanceof Error ? error.message : 'Erro inesperado' };
+            return { ok: false, error: error instanceof Error ? error.message : 'Algo deu errado. Tente de novo' };
         }
     });
 
@@ -81,7 +81,7 @@ export function registerIpc(
         try {
             return { ok: true, devices: await withCloud((access) => devices.list(access)) };
         } catch (error) {
-            return { ok: false, devices: [], error: error instanceof Error ? error.message : 'Erro inesperado' };
+            return { ok: false, devices: [], error: error instanceof Error ? error.message : 'Algo deu errado. Tente de novo' };
         }
     });
 

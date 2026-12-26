@@ -29,19 +29,19 @@ test('envia o e-mail e o MD5 da senha, nunca a senha', async () => {
 test('informa quando a TCL recusa o login', async () => {
     const fetchFalso = responde({ status: -1, msg: 'senha incorreta' });
 
-    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('Login recusado (status -1) senha incorreta');
+    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('Credenciais inválidas. Confira o e-mail e a senha');
 });
 
 test('não aceita uma resposta sem token', async () => {
     const fetchFalso = responde({ status: 1, user: { username: 'u-1' } });
 
-    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('A TCL não devolveu a sessão');
+    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('Não foi possível entrar agora. Tente de novo em instantes');
 });
 
 test('informa o código quando o servidor responde com erro', async () => {
     const fetchFalso = responde({}, 500);
 
-    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('Erro da TCL: HTTP 500');
+    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('O serviço está indisponível no momento. Tente de novo em instantes');
 });
 
 test('informa quando não há rede', async () => {
@@ -49,11 +49,11 @@ test('informa quando não há rede', async () => {
         throw new TypeError('fetch failed');
     });
 
-    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('Sem conexão com a TCL');
+    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('Sem conexão. Verifique sua internet e tente de novo');
 });
 
 test.each(['<html>em manutenção</html>', '', 'null'])('informa quando a resposta não é o JSON esperado: %j', async (body) => {
     const fetchFalso = vi.fn<typeof fetch>(async () => new Response(body));
 
-    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('A TCL respondeu algo inesperado');
+    await expect(new AuthService(fetchFalso).login(input)).rejects.toThrow('Não foi possível entrar agora. Tente de novo em instantes');
 });

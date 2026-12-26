@@ -33,12 +33,12 @@ test('busca os endereços e depois os tokens da nuvem', async () => {
 test('avisa que a sessão expirou quando não vêm os tokens', async () => {
     const fake = respostas(urls, { data: {} });
 
-    await expect(new CloudService(fake).connect(session)).rejects.toThrow('Sessão expirada');
+    await expect(new CloudService(fake).connect(session)).rejects.toThrow('Sua sessão expirou. Entre de novo');
 });
 
 test('não envia o token para um endereço que não seja https', async () => {
     const fake = respostas({ data: { ...urls.data, cloud_url: 'http://cloud.exemplo' } });
 
-    await expect(new CloudService(fake).connect(session)).rejects.toThrow('A TCL não devolveu o endereço da nuvem');
+    await expect(new CloudService(fake).connect(session)).rejects.toThrow('Não foi possível conectar à sua conta');
     expect(fake).toHaveBeenCalledTimes(1);
 });

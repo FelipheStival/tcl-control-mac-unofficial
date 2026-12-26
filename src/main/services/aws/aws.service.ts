@@ -28,7 +28,7 @@ export class AwsService {
     async getCredentials(cloud: CloudSession): Promise<AwsCredentials> {
         // the region becomes part of the address that receives the token
         if (!/^[a-z0-9-]+$/.test(cloud.region)) {
-            throw new Error('Região da nuvem inválida');
+            throw new Error('Não foi possível conectar ao aparelho. Tente de novo em instantes');
         }
 
         const answer = await this.http.post(
@@ -45,7 +45,7 @@ export class AwsService {
 
         const { AccessKeyId: accessKeyId, SecretKey: secretKey, SessionToken: sessionToken } = answer.Credentials ?? {};
         if (!accessKeyId || !secretKey || !sessionToken) {
-            throw new Error('A Amazon não devolveu a chave');
+            throw new Error('Não foi possível conectar ao aparelho. Tente de novo em instantes');
         }
         return { accessKeyId, secretKey, sessionToken };
     }
@@ -63,7 +63,7 @@ export class AwsService {
         } catch {
             // falls through to the error below
         }
-        throw new Error('Token da nuvem inválido');
+        throw new Error('Não foi possível conectar ao aparelho. Tente de novo em instantes');
     }
 
     /**

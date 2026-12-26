@@ -50,12 +50,12 @@ test('assina o pedido com o horário, o nonce e o token', async () => {
 });
 
 test('informa o erro quando a TCL recusa', async () => {
-    await expect(new DeviceService(responde({}, 401)).list(cloud)).rejects.toThrow('Erro do servidor: HTTP 401');
+    await expect(new DeviceService(responde({}, 401)).list(cloud)).rejects.toThrow('O serviço está indisponível no momento. Tente de novo em instantes');
 });
 
 test('informa quando a resposta não traz a lista', async () => {
     await expect(new DeviceService(responde({ message: 'x' })).list(cloud)).rejects.toThrow(
-        'A TCL respondeu algo inesperado',
+        'Não foi possível buscar os aparelhos',
     );
 });
 
@@ -113,7 +113,7 @@ test.each([
 test('avisa quando a Amazon nega o acesso ao aparelho', async () => {
     const { service } = monta({}, 403);
 
-    await expect(service.read(cloud, 'DEV123')).rejects.toThrow('Aparelho incompatível ou sem acesso');
+    await expect(service.read(cloud, 'DEV123')).rejects.toThrow('Este aparelho não é compatível ou você não tem acesso a ele');
 });
 
 test('envia só o que o aparelho tem, assinando o mesmo corpo que vai no pedido', async () => {
@@ -174,7 +174,7 @@ test('devolve o estado como ficará, sem precisar ler de novo', async () => {
 test.each([{ mode: 9 }, { fan: 8 }, { fan: -1 }])('não envia valor desconhecido: %j', async (changes) => {
     const { fake, service } = monta({ reported });
 
-    await expect(service.send(cloud, 'DEV123', changes)).rejects.toThrow('Valor inválido');
+    await expect(service.send(cloud, 'DEV123', changes)).rejects.toThrow('Essa opção não está disponível');
     expect(fake).not.toHaveBeenCalled();
 });
 
