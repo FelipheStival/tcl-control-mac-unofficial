@@ -64,21 +64,24 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
         <main className={`screen control ${state?.mode === HEAT ? 'heating' : ''}`}>
             <section className="card">
                 <header>
-                    <Button variant="round" aria-label="Voltar" title="Voltar" onClick={onBack}>
-                        <Icon name="back" />
-                    </Button>
-                    {state && (
-                        <Button
-                            variant="round"
-                            aria-label={power}
-                            title={power}
-                            disabled={busy}
-                            aria-pressed={state.power}
-                            onClick={() => send({ power: !state.power })}
-                        >
-                            <Icon name="power" />
+                    <h1>{device.name}</h1>
+                    <div className="actions">
+                        <Button variant="round" aria-label="Voltar" title="Voltar" onClick={onBack}>
+                            <Icon name="back" />
                         </Button>
-                    )}
+                        {state && (
+                            <Button
+                                variant="round"
+                                aria-label={power}
+                                title={power}
+                                disabled={busy}
+                                aria-pressed={state.power}
+                                onClick={() => send({ power: !state.power })}
+                            >
+                                <Icon name="power" />
+                            </Button>
+                        )}
+                    </div>
                 </header>
 
                 <ErrorMessage>{error}</ErrorMessage>

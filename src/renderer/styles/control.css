@@ -15,7 +15,23 @@
 
 .control header {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+/* same title as the other screens; a long name is cut with an ellipsis */
+.control h1 {
+    margin: 0 0 0 4px;
+    overflow: hidden;
+    font-size: 19px;
+    font-weight: 800;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.control .actions {
+    display: flex;
     gap: 8px;
 }
 

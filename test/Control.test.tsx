@@ -233,3 +233,9 @@ test('não envia enquanto o anel está sendo arrastado', async () => {
 
     expect(sendDevice.mock.calls).toEqual([['1', { temperature: 24 }]]);
 });
+
+test('mostra o nome do aparelho no topo', () => {
+    monta(on);
+
+    expect(screen.getByRole('heading', { name: 'Sala' })).toBeTruthy();
+});
