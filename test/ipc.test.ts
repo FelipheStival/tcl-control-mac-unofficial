@@ -1,19 +1,31 @@
 import type { IpcMain } from 'electron';
 import { expect, test, vi } from 'vitest';
 import { registerIpc } from '../src/main/ipc/ipc';
-import { LOGIN_CHANNEL } from '../src/shared/constants/ipc';
+import { DEVICES_CHANNEL, LOGIN_CHANNEL } from '../src/shared/constants/ipc';
 import type { LoginInput } from '../src/shared/interfaces/LoginInput';
 
 const input = { email: 'pessoa@exemplo.com', password: 'abc' };
 const session = { user: 'u-1', token: 'tok-secreto' };
 
+const cloudSession = {
+    cloudUrl: 'https://cloud.exemplo',
+    deviceUrl: 'https://dev.exemplo',
+    region: 'eu-central-1',
+    saasToken: 'saas-1',
+    cognitoToken: 'cog-1',
+};
+const device = { id: '1', name: 'Sala', type: 'Split AC' };
+
 function monta() {
     const handlers = new Map<string, Parameters<IpcMain['handle']>[1]>();
     const auth = { login: vi.fn(async () => session) };
-    const sessions = { save: vi.fn(async () => {}) };
-    registerIpc({ handle: (channel, listener) => void handlers.set(channel, listener) }, auth, sessions);
+    const sessions = { save: vi.fn(async () => {}), load: vi.fn(async (): Promise<typeof session | null> => session) };
+    const cloud = { connect: vi.fn(async () => cloudSession) };
+    const devices = { list: vi.fn(async () => [device]) };
+    registerIpc({ handle: (channel, listener) => void handlers.set(channel, listener) }, auth, sessions, cloud, devices);
+    const lista = () => handlers.get(DEVICES_CHANNEL)!({} as never);
     const pede = (data: LoginInput) => handlers.get(LOGIN_CHANNEL)!({} as never, data);
-    return { auth, sessions, pede };
+    return { auth, sessions, cloud, devices, pede, lista };
 }
 
 test('faz o login, salva a sessão e não devolve o token', async () => {
@@ -40,4 +52,27 @@ test('recusa e-mail ou senha vazios sem chamar a TCL', async () => {
         error: 'Preencha o e-mail e a senha',
     });
     expect(auth.login).not.toHaveBeenCalled();
+});
+
+test('lista os aparelhos usando a sessão salva', async () => {
+    const { cloud, devices, lista } = monta();
+
+    await expect(lista()).resolves.toEqual({ ok: true, devices: [device] });
+    expect(cloud.connect).toHaveBeenCalledWith(session);
+    expect(devices.list).toHaveBeenCalledWith(cloudSession);
+});
+
+test('pede login quando não há sessão salva', async () => {
+    const { sessions, cloud, lista } = monta();
+    sessions.load.mockResolvedValue(null);
+
+    await expect(lista()).resolves.toEqual({ ok: false, devices: [], error: 'Entre na sua conta de novo' });
+    expect(cloud.connect).not.toHaveBeenCalled();
+});
+
+test('devolve a mensagem quando a lista falha', async () => {
+    const { devices, lista } = monta();
+    devices.list.mockRejectedValue(new Error('Sem conexão com o servidor'));
+
+    await expect(lista()).resolves.toEqual({ ok: false, devices: [], error: 'Sem conexão com o servidor' });
 });

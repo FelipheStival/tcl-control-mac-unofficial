@@ -4,6 +4,8 @@ import { FILES_DIR, SESSION_FILE } from '../shared/constants/files';
 import { registerIpc } from './ipc/ipc';
 import { AuthService } from './services/tcl/auth.service';
 import { SessionService } from './services/session.service';
+import { CloudService } from './services/tcl/cloud.service';
+import { DeviceService } from './services/tcl/device.service';
 import { createTray } from './tray/tray';
 import { PanelWindow } from './window/window';
 
@@ -14,7 +16,7 @@ function start(): void {
     app.dock?.hide();
 
     const sessions = new SessionService(join(app.getPath('userData'), FILES_DIR, SESSION_FILE), safeStorage);
-    registerIpc(ipcMain, new AuthService(), sessions);
+    registerIpc(ipcMain, new AuthService(), sessions, new CloudService(), new DeviceService());
 
     tray = createTray(new PanelWindow());
 }

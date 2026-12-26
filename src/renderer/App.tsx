@@ -1,3 +1,4 @@
+import { Devices } from './pages/Devices';
 import { Login } from './pages/Login';
 import { useAuthStore } from './stores/auth.store';
 
@@ -9,10 +10,5 @@ export function App() {
         return <Login onSuccess={() => setConnected(true)} />;
     }
 
-    return (
-        <main>
-            <h1>Conectado</h1>
-            <p>A lista de aparelhos vem a seguir.</p>
-        </main>
-    );
+    return <Devices onLogin={() => setConnected(false)} />;
 }

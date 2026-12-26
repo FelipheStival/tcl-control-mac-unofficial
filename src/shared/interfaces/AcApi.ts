@@ -1,6 +1,8 @@
+import type { DeviceListResult } from './DeviceListResult';
 import type { LoginInput } from './LoginInput';
 import type { LoginResult } from './LoginResult';
 
 export interface AcApi {
     login(input: LoginInput): Promise<LoginResult>;
+    listDevices(): Promise<DeviceListResult>;
 }
