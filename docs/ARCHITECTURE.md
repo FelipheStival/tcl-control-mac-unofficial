@@ -27,7 +27,7 @@ tcl-control-mac/
 │   │       ├── session.service.ts  guarda o token
 │   │       ├── aws/                tudo que fala com a Amazon
 │   │       │   ├── aws.service.ts   chave temporária
-│   │       │   └── sigv4.ts         assina os pedidos
+│   │       │   └── sigv4.service.ts assina os pedidos
 │   │       ├── http/
 │   │       │   └── http.service.ts  pedidos HTTP com JSON
 │   │       └── tcl/                tudo que fala com a TCL
@@ -67,6 +67,7 @@ renderer → preload → ipc.ts → services → nuvem da TCL → ar-condicionad
 - `shared/` não tem segredo nem acesso à internet.
 - O que precisa funcionar com o painel fechado fica em `main/`.
 - Cada interface fica no seu próprio arquivo, com o mesmo nome dela (`LoginInput.ts`).
+- Service é um trabalho reaproveitável, com ou sem requisição.
 - Todo service fica em `main/services/` (os da TCL em `services/tcl/`) com o nome `assunto.service.ts`.
 - Todo service é uma classe (`AuthService`), com a classe e cada método documentados em JSDoc (`/** ... */`), em inglês.
 

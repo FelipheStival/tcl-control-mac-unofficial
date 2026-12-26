@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { signRequest } from '../src/main/services/aws/sigv4';
+import { SigV4Service } from '../src/main/services/aws/sigv4.service';
 import type { SignRequest } from '../src/shared/interfaces/SignRequest';
 
 // fake values; the expected signatures were produced by the C implementation of tcl-control-nx
@@ -19,7 +19,7 @@ const scope =
     'SignedHeaders=host;x-amz-date;x-amz-security-token, Signature=';
 
 test('assina uma leitura', () => {
-    expect(signRequest(get)).toBe(`${scope}8882bcd25624e761150b67c5e2c06a1da841ac6a15c3a73bca0828b84e720149`);
+    expect(new SigV4Service().sign(get)).toBe(`${scope}8882bcd25624e761150b67c5e2c06a1da841ac6a15c3a73bca0828b84e720149`);
 });
 
 test('assina um envio, com corpo, consulta e caminho já codificado', () => {
@@ -31,5 +31,5 @@ test('assina um envio, com corpo, consulta e caminho já codificado', () => {
         body: '{"a":1}',
     };
 
-    expect(signRequest(post)).toBe(`${scope}6398459eb776ab6d96ec9e6a79362b304ca4369b2b25778b4be301e860be1e43`);
+    expect(new SigV4Service().sign(post)).toBe(`${scope}6398459eb776ab6d96ec9e6a79362b304ca4369b2b25778b4be301e860be1e43`);
 });
