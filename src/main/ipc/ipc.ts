@@ -1,5 +1,5 @@
 import type { IpcMain } from 'electron';
-import { DEVICES_CHANNEL, LOGIN_CHANNEL } from '../../shared/constants/ipc';
+import { DEVICES_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../../shared/constants/ipc';
 import type { DeviceListResult } from '../../shared/interfaces/DeviceListResult';
 import type { LoginInput } from '../../shared/interfaces/LoginInput';
 import type { LoginResult } from '../../shared/interfaces/LoginResult';
@@ -20,7 +20,7 @@ import type { DeviceService } from '../services/tcl/device.service';
 export function registerIpc(
     ipcMain: Pick<IpcMain, 'handle'>,
     auth: Pick<AuthService, 'login'>,
-    sessions: Pick<SessionService, 'save' | 'load'>,
+    sessions: Pick<SessionService, 'save' | 'load' | 'clear'>,
     cloud: Pick<CloudService, 'connect'>,
     devices: Pick<DeviceService, 'list'>,
 ): void {
@@ -36,6 +36,10 @@ export function registerIpc(
             return { ok: false, error: error instanceof Error ? error.message : 'Erro inesperado' };
         }
     });
+
+    ipcMain.handle(SESSION_CHANNEL, async () => (await sessions.load()) !== null);
+
+    ipcMain.handle(LOGOUT_CHANNEL, () => sessions.clear());
 
     ipcMain.handle(DEVICES_CHANNEL, async (): Promise<DeviceListResult> => {
         try {

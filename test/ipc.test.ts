@@ -1,7 +1,7 @@
 import type { IpcMain } from 'electron';
 import { expect, test, vi } from 'vitest';
 import { registerIpc } from '../src/main/ipc/ipc';
-import { DEVICES_CHANNEL, LOGIN_CHANNEL } from '../src/shared/constants/ipc';
+import { DEVICES_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../src/shared/constants/ipc';
 import type { LoginInput } from '../src/shared/interfaces/LoginInput';
 
 const input = { email: 'pessoa@exemplo.com', password: 'abc' };
@@ -19,13 +19,18 @@ const device = { id: '1', name: 'Sala', type: 'Split AC' };
 function monta() {
     const handlers = new Map<string, Parameters<IpcMain['handle']>[1]>();
     const auth = { login: vi.fn(async () => session) };
-    const sessions = { save: vi.fn(async () => {}), load: vi.fn(async (): Promise<typeof session | null> => session) };
+    const sessions = {
+        save: vi.fn(async () => {}),
+        load: vi.fn(async (): Promise<typeof session | null> => session),
+        clear: vi.fn(async () => {}),
+    };
     const cloud = { connect: vi.fn(async () => cloudSession) };
     const devices = { list: vi.fn(async () => [device]) };
     registerIpc({ handle: (channel, listener) => void handlers.set(channel, listener) }, auth, sessions, cloud, devices);
     const lista = () => handlers.get(DEVICES_CHANNEL)!({} as never);
+    const chama = (channel: string) => handlers.get(channel)!({} as never);
     const pede = (data: LoginInput) => handlers.get(LOGIN_CHANNEL)!({} as never, data);
-    return { auth, sessions, cloud, devices, pede, lista };
+    return { auth, sessions, cloud, devices, pede, lista, chama };
 }
 
 test('faz o login, salva a sessão e não devolve o token', async () => {
@@ -75,4 +80,20 @@ test('devolve a mensagem quando a lista falha', async () => {
     devices.list.mockRejectedValue(new Error('Sem conexão com o servidor'));
 
     await expect(lista()).resolves.toEqual({ ok: false, devices: [], error: 'Sem conexão com o servidor' });
+});
+
+test('responde só se há sessão, sem devolver o token', async () => {
+    const { sessions, chama } = monta();
+
+    await expect(chama(SESSION_CHANNEL)).resolves.toBe(true);
+    sessions.load.mockResolvedValue(null);
+    await expect(chama(SESSION_CHANNEL)).resolves.toBe(false);
+});
+
+test('apaga a sessão ao sair', async () => {
+    const { sessions, chama } = monta();
+
+    await chama(LOGOUT_CHANNEL);
+
+    expect(sessions.clear).toHaveBeenCalled();
 });

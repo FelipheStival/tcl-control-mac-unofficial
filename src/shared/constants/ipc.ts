@@ -1,3 +1,7 @@
 export const LOGIN_CHANNEL = 'auth:login';
 
 export const DEVICES_CHANNEL = 'devices:list';
+
+export const SESSION_CHANNEL = 'auth:has-session';
+
+export const LOGOUT_CHANNEL = 'auth:logout';

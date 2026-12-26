@@ -1,11 +1,46 @@
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { useAuthStore } from '../src/renderer/stores/auth.store';
 
 beforeEach(() => {
     useAuthStore.setState(useAuthStore.getInitialState());
 });
 
-test('começa desconectado', () => {
+function fakeApi(hasSession: () => Promise<boolean>) {
+    const ac = { login: vi.fn(), listDevices: vi.fn(), hasSession: vi.fn(hasSession), logout: vi.fn(async () => {}) };
+    vi.stubGlobal('window', { ac });
+    return ac;
+}
+
+test('começa desconectado e verificando a sessão', () => {
+    expect(useAuthStore.getState().connected).toBe(false);
+    expect(useAuthStore.getState().checking).toBe(true);
+});
+
+test.each([true, false])('ao abrir, usa a resposta do app sobre a sessão: %s', async (saved) => {
+    fakeApi(async () => saved);
+
+    await useAuthStore.getState().restore();
+
+    expect(useAuthStore.getState().connected).toBe(saved);
+    expect(useAuthStore.getState().checking).toBe(false);
+});
+
+test('mostra o login se a verificação falhar', async () => {
+    fakeApi(async () => Promise.reject(new Error('ipc')));
+
+    await useAuthStore.getState().restore();
+
+    expect(useAuthStore.getState().connected).toBe(false);
+    expect(useAuthStore.getState().checking).toBe(false);
+});
+
+test('sair apaga a sessão e desconecta', async () => {
+    const ac = fakeApi(async () => true);
+    useAuthStore.getState().setConnected(true);
+
+    await useAuthStore.getState().logout();
+
+    expect(ac.logout).toHaveBeenCalled();
     expect(useAuthStore.getState().connected).toBe(false);
 });
 

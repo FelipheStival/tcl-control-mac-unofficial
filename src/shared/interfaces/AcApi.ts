@@ -5,4 +5,6 @@ import type { LoginResult } from './LoginResult';
 export interface AcApi {
     login(input: LoginInput): Promise<LoginResult>;
     listDevices(): Promise<DeviceListResult>;
+    hasSession(): Promise<boolean>;
+    logout(): Promise<void>;
 }

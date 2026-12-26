@@ -11,10 +11,10 @@ afterEach(cleanup);
 function monta(...results: DeviceListResult[]) {
     const listDevices = vi.fn<() => Promise<DeviceListResult>>();
     for (const result of results) listDevices.mockResolvedValueOnce(result);
-    window.ac = { login: vi.fn(), listDevices };
-    const onLogin = vi.fn();
-    render(<Devices onLogin={onLogin} />);
-    return { listDevices, onLogin };
+    window.ac = { login: vi.fn(), listDevices, hasSession: vi.fn(), logout: vi.fn() };
+    const onLogout = vi.fn();
+    render(<Devices onLogout={onLogout} />);
+    return { listDevices, onLogout };
 }
 
 test('mostra o nome e o tipo de cada ar-condicionado', async () => {
@@ -45,9 +45,18 @@ test('mostra o erro e busca de novo quando pedido', async () => {
 });
 
 test('permite voltar ao login quando há erro', async () => {
-    const { onLogin } = monta({ ok: false, devices: [], error: 'Sessão expirada: entre de novo' });
+    const { onLogout } = monta({ ok: false, devices: [], error: 'Sessão expirada: entre de novo' });
 
     fireEvent.click(await screen.findByRole('button', { name: 'Entrar de novo' }));
 
-    expect(onLogin).toHaveBeenCalled();
+    expect(onLogout).toHaveBeenCalled();
+});
+
+test('tem o botão Sair também quando a lista dá certo', async () => {
+    const { onLogout } = monta({ ok: true, devices: [] });
+    await screen.findByText('Nenhum ar-condicionado na conta');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sair' }));
+
+    expect(onLogout).toHaveBeenCalled();
 });

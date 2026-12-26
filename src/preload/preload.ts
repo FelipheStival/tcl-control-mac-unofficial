@@ -1,11 +1,13 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { DEVICES_CHANNEL, LOGIN_CHANNEL } from '../shared/constants/ipc';
+import { DEVICES_CHANNEL, LOGIN_CHANNEL, LOGOUT_CHANNEL, SESSION_CHANNEL } from '../shared/constants/ipc';
 import type { AcApi } from '../shared/interfaces/AcApi';
 
 // only these functions reach the panel; ipcRenderer itself is never exposed
 const api: AcApi = {
     login: (input) => ipcRenderer.invoke(LOGIN_CHANNEL, input),
     listDevices: () => ipcRenderer.invoke(DEVICES_CHANNEL),
+    hasSession: () => ipcRenderer.invoke(SESSION_CHANNEL),
+    logout: () => ipcRenderer.invoke(LOGOUT_CHANNEL),
 };
 
 contextBridge.exposeInMainWorld('ac', api);

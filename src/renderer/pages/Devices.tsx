@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useDeviceStore } from '../stores/device.store';
 
-export function Devices({ onLogin }: { onLogin: () => void }) {
+export function Devices({ onLogout }: { onLogout: () => void }) {
     const { devices, loading, error, load } = useDeviceStore();
 
     useEffect(() => {
@@ -18,7 +18,7 @@ export function Devices({ onLogin }: { onLogin: () => void }) {
                     <button type="button" onClick={load}>
                         Tentar de novo
                     </button>
-                    <button type="button" onClick={onLogin}>
+                    <button type="button" onClick={onLogout}>
                         Entrar de novo
                     </button>
                 </>
@@ -33,6 +33,11 @@ export function Devices({ onLogin }: { onLogin: () => void }) {
                         </li>
                     ))}
                 </ul>
+            )}
+            {!loading && !error && (
+                <button type="button" onClick={onLogout}>
+                    Sair
+                </button>
             )}
         </main>
     );
