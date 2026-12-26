@@ -1,6 +1,8 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { basename, dirname } from 'node:path';
+import log from 'log';
 import type { Encryptor } from '../../shared/interfaces/Encryptor';
+import { LogService } from './log.service';
 
 /**
  * Keeps one piece of data in an encrypted file.
@@ -36,7 +38,10 @@ export class StorageService<T> {
     async load(): Promise<T | null> {
         try {
             return JSON.parse(this.encryptor.decryptString(await readFile(this.file)));
-        } catch {
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+                log.get('storage').error(`${basename(this.file)}: ${LogService.describe(error)}`);
+            }
             return null;
         }
     }

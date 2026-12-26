@@ -30,6 +30,18 @@ export class LogService {
     ) {}
 
     /**
+     * @param error whatever was caught
+     * @returns what happened, for the log: name or code, message and cause
+     */
+    static describe(error: unknown): string {
+        if (!(error instanceof Error)) return error ? String(error) : 'no detail';
+        // the message of a JSON error quotes the text, which may be a decrypted file
+        if (error instanceof SyntaxError) return error.name;
+        const cause = error.cause instanceof Error ? ` (${LogService.describe(error.cause)})` : '';
+        return `${(error as NodeJS.ErrnoException).code ?? error.name}: ${error.message}${cause}`;
+    }
+
+    /**
      * Starts writing every message from "info" up.
      *
      * @returns a function that stops writing

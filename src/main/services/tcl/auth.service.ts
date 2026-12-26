@@ -1,5 +1,6 @@
 // Unofficial protocol, based on github.com/nemesa/ha-tcl-home-unofficial-integration
 import log from 'log';
+import { LogService } from '../log.service';
 import { createHash } from 'node:crypto';
 import { LOGIN_OK, LOGIN_URL } from '../../../shared/constants/tcl';
 import type { LoginInput } from '../../../shared/interfaces/LoginInput';
@@ -77,7 +78,8 @@ export class AuthService {
                 }),
                 signal: AbortSignal.timeout(15_000),
             });
-        } catch {
+        } catch (error) {
+            log.get('auth').error(`login: ${LogService.describe(error)}`);
             throw new Error('Sem conexão. Verifique sua internet e tente de novo');
         }
     }

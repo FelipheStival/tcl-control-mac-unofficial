@@ -5,11 +5,12 @@ import { TV_CLIENT_NAME, TV_DISCOVERY_MS, TV_QUERY_MS, TV_SERVICE_TYPE, TV_TIMEO
 import type { Tv } from '../../../shared/interfaces/Tv';
 import type { TvCertificate } from '../../../shared/interfaces/TvCertificate';
 import type { TvKey } from '../../../shared/enums/TvKey';
+import { LogService } from '../log.service';
 import type { StorageService } from '../storage.service';
 
 // the only parts of the libraries used here, so tests can fake them
 interface Remote {
-    on(event: 'secret' | 'ready' | 'unpaired' | 'error', listener: () => void): unknown;
+    on(event: 'secret' | 'ready' | 'unpaired' | 'error', listener: (value?: unknown) => void): unknown;
     start(): Promise<boolean>;
     sendCode(code: string): boolean;
     sendKey(keyCode: number): void;
@@ -133,8 +134,11 @@ export class TvService {
     async pair(tv: Tv): Promise<void> {
         this.disconnect();
         const { remote, ready } = this.createLink(tv);
-        const codeShown = new Promise<void>((resolve) => remote.on('secret', resolve));
-        const started = remote.start().catch(() => false);
+        const codeShown = new Promise<void>((resolve) => remote.on('secret', () => resolve()));
+        const started = remote.start().catch((error: unknown) => {
+            log.get('tv').error(`pairing: ${LogService.describe(error)}`);
+            return false;
+        });
         this.pairing = { tv, remote, started, ready };
 
         // start only finishes first when it failed
@@ -219,8 +223,8 @@ export class TvService {
     private createLink(tv: Tv, cert?: TvCertificate): { remote: Remote; ready: Promise<void> } {
         const remote = this.createRemote(tv.host, { cert, service_name: TV_CLIENT_NAME, model: TV_CLIENT_NAME });
         // an 'error' event without a listener would stop the app
-        remote.on('error', () => {});
-        return { remote, ready: new Promise<void>((resolve) => remote.on('ready', resolve)) };
+        remote.on('error', (error) => log.get('tv').error(`connection: ${LogService.describe(error)}`));
+        return { remote, ready: new Promise<void>((resolve) => remote.on('ready', () => resolve())) };
     }
 
     /**
@@ -249,7 +253,9 @@ export class TvService {
         const timeout = new Promise((_resolve, reject) => (timer = setTimeout(reject, TV_TIMEOUT_MS)));
         try {
             await Promise.race([step, timeout]);
-        } catch {
+        } catch (error) {
+            // a timeout or a refusal comes without a value
+            log.get('tv').error(`no answer: ${LogService.describe(error)}`);
             remote?.stop();
             throw new Error(UNREACHABLE);
         } finally {

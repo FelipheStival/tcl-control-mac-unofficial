@@ -1,4 +1,5 @@
 import log from 'log';
+import { LogService } from '../log.service';
 /**
  * JSON requests over HTTP.
  *
@@ -93,7 +94,8 @@ export class HttpService {
                 body: body ? JSON.stringify(body) : undefined,
                 signal: AbortSignal.timeout(15_000),
             });
-        } catch {
+        } catch (error) {
+            log.get('http').error(`${method} ${new URL(url).host}: ${LogService.describe(error)}`);
             throw new Error('Sem conexão. Verifique sua internet e tente de novo');
         }
 
