@@ -74,62 +74,10 @@ main button.device {
     border-color: GrayText;
 }
 
-.temperature {
-    margin: 0;
-    font-size: 56px;
-}
-
 small {
     color: GrayText;
 }
 
 main button {
     margin: 4px;
-}
-
-fieldset {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 10px;
-    padding: 0;
-    border: 0;
-}
-
-fieldset p {
-    margin: 0;
-}
-
-.row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    width: 100%;
-}
-
-.row .temperature {
-    min-width: 110px;
-}
-
-main button.mode {
-    margin: 0;
-    padding: 6px;
-    flex: 1;
-    font-size: 12px;
-    background: transparent;
-    color: inherit;
-    border-color: GrayText;
-}
-
-main button.mode[aria-pressed='true'] {
-    background: AccentColor;
-    color: AccentColorText;
-    border-color: transparent;
-}
-
-select {
-    font: inherit;
-    min-width: 140px;
 }

@@ -1,0 +1,252 @@
+/* "liquid glass": translucent layers, a light top edge and soft shadows over the window blur */
+.control {
+    --accent: #3b82f6;
+    --glass: light-dark(rgb(255 255 255 / 45%), rgb(255 255 255 / 6%));
+    --edge: light-dark(rgb(15 23 42 / 12%), rgb(255 255 255 / 14%));
+    --muted: light-dark(rgb(0 0 0 / 55%), rgb(255 255 255 / 62%));
+}
+
+.control.heating {
+    --accent: #f97316;
+}
+
+body:has(.control) {
+    padding: 12px;
+}
+
+.control .glass {
+    background: linear-gradient(160deg, var(--glass), transparent 130%), var(--glass);
+    border: 1px solid var(--edge);
+    border-radius: 18px;
+    box-shadow:
+        inset 0 1px 0 var(--edge),
+        0 8px 24px rgb(0 0 0 / 18%);
+    backdrop-filter: blur(24px) saturate(180%);
+}
+
+.control .card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 24px;
+}
+
+.control header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.control h1 {
+    flex: 1;
+    margin: 0;
+    font-size: 17px;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.control .status {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: GrayText;
+}
+
+.control .status.on {
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+}
+
+.control button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    background: var(--glass);
+    border: 1px solid var(--edge);
+    box-shadow: inset 0 1px 0 var(--edge);
+    transition:
+        transform 0.1s,
+        background 0.2s;
+}
+
+.control button:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+.control button:disabled {
+    opacity: 0.55;
+}
+
+.control .pill {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.control .primary,
+.control .modes button[aria-pressed='true'] {
+    color: white;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 85%, white), var(--accent));
+}
+
+.control .thermostat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 8px 12px;
+}
+
+.control .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.control .round {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 22px;
+}
+
+.control .dial {
+    position: relative;
+    width: 180px;
+    height: 180px;
+}
+
+.control .dial svg {
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: pointer;
+    outline: none;
+}
+
+.control .dial path {
+    fill: none;
+    stroke-width: 13;
+    stroke-linecap: round;
+}
+
+.control .dial .track {
+    stroke: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 12%));
+}
+
+.control .dial .value {
+    stroke: var(--accent);
+    filter: drop-shadow(0 0 6px var(--accent));
+}
+
+.control .dial .off .value {
+    stroke: GrayText;
+    filter: none;
+}
+
+.control .dial .knob {
+    fill: white;
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 45%));
+}
+
+.control .dial svg:focus-visible .knob {
+    stroke: var(--accent);
+    stroke-width: 4;
+}
+
+.control .temperature {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    font-size: 46px;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+.control .room {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: -12px 0 0;
+    padding: 5px 12px;
+    border: 1px solid var(--edge);
+    border-radius: 999px;
+    color: var(--muted);
+}
+
+.control .modes {
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+}
+
+.control .modes button {
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 0;
+    border-radius: 13px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.control .fan {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    font-weight: 600;
+}
+
+.control .fan span {
+    flex: 1;
+    text-align: left;
+}
+
+.control .fan select {
+    min-width: 100px;
+    padding: 5px 8px;
+    color: inherit;
+    background: var(--glass);
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+}
+
+.control footer {
+    display: flex;
+    gap: 10px;
+}
+
+.control footer button {
+    flex: 1;
+    padding: 10px;
+}
+
+.control .icon {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.control .hint,
+.control [role='alert'] {
+    text-align: center;
+}

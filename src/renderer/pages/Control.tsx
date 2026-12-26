@@ -4,6 +4,13 @@ import type { AcChanges } from '../../shared/interfaces/AcChanges';
 import type { AcState } from '../../shared/interfaces/AcState';
 import type { AcStateResult } from '../../shared/interfaces/AcStateResult';
 import type { Device } from '../../shared/interfaces/Device';
+import { Icon, type IconName } from '../components/Icon';
+import { Thermostat } from '../components/Thermostat';
+import '../styles/control.css';
+
+// same order as TCL's workMode
+const MODE_ICONS: IconName[] = ['auto', 'cool', 'dry', 'wind', 'heat'];
+const HEAT = 4;
 
 export function Control({ device, onBack }: { device: Device; onBack: () => void }) {
     const [state, setState] = useState<AcState>();
@@ -53,76 +60,112 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
 
     const temperature = state?.temperature;
 
-    return (
-        <main>
-            <h1>{device.name}</h1>
-            {error && <p role="alert">{error}</p>}
-            {!state && busy && <p>Lendo o aparelho…</p>}
-            {state && (
-                <fieldset disabled={busy}>
-                    <button type="button" aria-pressed={state.power} onClick={() => send({ power: !state.power })}>
-                        {state.power ? 'Desligar' : 'Ligar'}
-                    </button>
+    const names = state?.sevenGears ? GEAR_NAMES : FAN_NAMES;
 
-                    {temperature !== undefined && (
+    return (
+        <main className={`control ${state?.mode === HEAT ? 'heating' : ''}`}>
+            <section className="glass card">
+                <header>
+                    <span className={state?.power ? 'status on' : 'status'} />
+                    <h1>{device.name}</h1>
+                    {state && (
+                        <button
+                            type="button"
+                            className="pill primary"
+                            disabled={busy}
+                            aria-pressed={state.power}
+                            onClick={() => send({ power: !state.power })}
+                        >
+                            <Icon name="power" />
+                            {state.power ? 'Desligar' : 'Ligar'}
+                        </button>
+                    )}
+                </header>
+
+                {error && <p role="alert">{error}</p>}
+                {!state && busy && <p className="hint">Lendo o aparelho…</p>}
+
+                {state && temperature !== undefined && (
+                    <div className="glass thermostat">
                         <div className="row">
                             <button
                                 type="button"
+                                className="round"
                                 aria-label="Diminuir temperatura"
-                                disabled={temperature <= MIN_TEMPERATURE}
+                                disabled={busy || temperature <= MIN_TEMPERATURE}
                                 onClick={() => send({ temperature: temperature - 1 })}
                             >
                                 −
                             </button>
-                            <p className="temperature">{temperature}°</p>
+                            <Thermostat
+                                value={temperature}
+                                active={state.power === true}
+                                disabled={busy}
+                                onChange={(temperature) => send({ temperature })}
+                            />
                             <button
                                 type="button"
+                                className="round"
                                 aria-label="Aumentar temperatura"
-                                disabled={temperature >= MAX_TEMPERATURE}
+                                disabled={busy || temperature >= MAX_TEMPERATURE}
                                 onClick={() => send({ temperature: temperature + 1 })}
                             >
                                 +
                             </button>
                         </div>
-                    )}
-                    {state.roomTemperature !== undefined && <p>Ambiente {state.roomTemperature}°</p>}
+                        {state.roomTemperature !== undefined && (
+                            <p className="room">
+                                <Icon name="thermometer" />
+                                <span>Ambiente {state.roomTemperature}°</span>
+                            </p>
+                        )}
+                    </div>
+                )}
 
-                    {state.mode !== undefined && (
-                        <div className="row">
-                            {MODE_NAMES.map((name, mode) => (
-                                <button
-                                    key={name}
-                                    type="button"
-                                    className="mode"
-                                    aria-pressed={state.mode === mode}
-                                    onClick={() => send({ mode })}
-                                >
+                {state?.mode !== undefined && (
+                    <div className="glass modes">
+                        {MODE_NAMES.map((name, mode) => (
+                            <button
+                                key={name}
+                                type="button"
+                                disabled={busy}
+                                aria-pressed={state.mode === mode}
+                                onClick={() => send({ mode })}
+                            >
+                                <Icon name={MODE_ICONS[mode]!} />
+                                {name}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
+                {state?.fan !== undefined && (
+                    <label className="glass fan">
+                        <Icon name="fan" />
+                        <span>Ventilação</span>
+                        <select
+                            value={state.fan}
+                            disabled={busy}
+                            onChange={(e) => send({ fan: Number(e.target.value) })}
+                        >
+                            {names.map((name, fan) => (
+                                <option key={name} value={fan}>
                                     {name}
-                                </button>
+                                </option>
                             ))}
-                        </div>
-                    )}
+                        </select>
+                    </label>
+                )}
 
-                    {state.fan !== undefined && (
-                        <label>
-                            Ventilação
-                            <select value={state.fan} onChange={(e) => send({ fan: Number(e.target.value) })}>
-                                {(state.sevenGears ? GEAR_NAMES : FAN_NAMES).map((name, fan) => (
-                                    <option key={name} value={fan}>
-                                        {name}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                    )}
-                </fieldset>
-            )}
-            <button type="button" onClick={onBack}>
-                Voltar
-            </button>
-            <button type="button" onClick={() => load()} disabled={busy}>
-                Atualizar
-            </button>
+                <footer>
+                    <button type="button" className="pill" onClick={onBack}>
+                        Voltar
+                    </button>
+                    <button type="button" className="pill primary" onClick={() => load()} disabled={busy}>
+                        Atualizar
+                    </button>
+                </footer>
+            </section>
         </main>
     );
 }

@@ -1,8 +1,8 @@
 import { BrowserWindow, screen, type Rectangle } from 'electron';
 import { join } from 'node:path';
 
-const WIDTH = 320;
-const HEIGHT = 480;
+const WIDTH = 340;
+const HEIGHT = 530;
 const MARGIN = 8;
 const GAP = 4;
 
@@ -30,6 +30,9 @@ export class PanelWindow {
             fullscreenable: false,
             skipTaskbar: true,
             alwaysOnTop: true,
+            // the blurred, translucent background of macOS menus
+            vibrancy: 'under-window',
+            visualEffectState: 'active',
             webPreferences: {
                 preload: join(import.meta.dirname, '../preload/preload.cjs'),
                 sandbox: true,
