@@ -13,7 +13,7 @@ function monta(login: (input: unknown) => Promise<LoginResult>) {
     render(<Login onSuccess={onSuccess} />);
     fireEvent.change(screen.getByLabelText('E-mail'), { target: { value: ' pessoa@exemplo.com ' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'abc' } });
-    const entra = () => fireEvent.submit(screen.getByRole('button').closest('form')!);
+    const entra = () => fireEvent.submit(screen.getByRole('button', { name: /Entr/ }).closest('form')!);
     return { login: fake, onSuccess, entra };
 }
 
@@ -32,7 +32,7 @@ test('mostra o erro e deixa tentar de novo', async () => {
     entra();
 
     expect((await screen.findByRole('alert')).textContent).toBe('Sem conexão com a TCL');
-    expect(screen.getByRole<HTMLButtonElement>('button').disabled).toBe(false);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: /Entr/ }).disabled).toBe(false);
     expect(onSuccess).not.toHaveBeenCalled();
 });
 
@@ -42,7 +42,7 @@ test('trava o botão enquanto entra, sem enviar duas vezes', () => {
     entra();
     entra();
 
-    const button = screen.getByRole<HTMLButtonElement>('button');
+    const button = screen.getByRole<HTMLButtonElement>('button', { name: /Entr/ });
     expect(button.disabled).toBe(true);
     expect(button.textContent).toBe('Entrando…');
     expect(login).toHaveBeenCalledTimes(1);
@@ -54,4 +54,17 @@ test('mostra uma mensagem se a comunicação com o app falhar', async () => {
     entra();
 
     expect((await screen.findByRole('alert')).textContent).toBe('Não foi possível entrar');
+});
+
+test('o olho mostra e esconde a senha, sem enviar o formulário', () => {
+    const { login } = monta(async () => ({ ok: true }));
+    const password = screen.getByLabelText<HTMLInputElement>('Senha');
+
+    expect(password.type).toBe('password');
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar senha' }));
+    expect(password.type).toBe('text');
+    fireEvent.click(screen.getByRole('button', { name: 'Esconder senha' }));
+
+    expect(password.type).toBe('password');
+    expect(login).not.toHaveBeenCalled();
 });
