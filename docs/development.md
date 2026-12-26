@@ -11,6 +11,15 @@ Precisa de macOS e Node.js 22.12 ou mais novo.
 | `npm test` | Roda os testes |
 | `npm run typecheck` | Confere os tipos |
 | `npm run build` | Compila para `out/` |
+| `npm run dist` | Gera o instalador `.dmg` em `dist/` |
+
+### Instalador
+
+A configuração fica em `electron-builder.yml` e o ícone em `build/icon.png`.
+
+- Só para Macs com chip Apple (`arm64`).
+- Sem conta paga da Apple: assinatura local e sem notarização.
+- Pede acesso à **rede local**, usado para achar e controlar a TV.
 
 ## No Docker (para testar e compilar)
 

@@ -9,7 +9,8 @@
         "build": "electron-vite build",
         "start": "electron-vite preview",
         "test": "vitest run",
-        "typecheck": "tsc --noEmit"
+        "typecheck": "tsc --noEmit",
+        "dist": "electron-vite build && electron-builder --mac --publish never"
     },
     "devDependencies": {
         "@testing-library/dom": "^10.4.2",
@@ -19,6 +20,7 @@
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^6.4.0",
         "electron": "^45.8.2",
+        "electron-builder": "^26.18.0",
         "electron-vite": "^6.0.0",
         "jsdom": "^31.3.0",
         "typescript": "^7.1.2",

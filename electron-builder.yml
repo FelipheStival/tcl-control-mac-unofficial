@@ -1,0 +1,24 @@
+appId: com.felipestival.tclcontrolmac
+productName: TCL Control
+directories:
+  output: dist
+files:
+  - out/**
+  - assets/**
+  - package.json
+mac:
+  category: public.app-category.utilities
+  target:
+    - target: dmg
+      arch: arm64
+  # no paid Apple account: signed only for this machine to accept it
+  identity: "-"
+  hardenedRuntime: false
+  extendInfo:
+    # menu bar app, without an icon in the Dock
+    LSUIElement: true
+    NSLocalNetworkUsageDescription: Para encontrar e controlar a sua TV na rede local.
+    NSBonjourServices:
+      - _androidtvremote2._tcp
+dmg:
+  title: TCL Control
