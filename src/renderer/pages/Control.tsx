@@ -72,7 +72,6 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
                     {state && (
                         <Button
                             variant="round"
-                            className="power"
                             aria-label={power}
                             title={power}
                             disabled={busy}

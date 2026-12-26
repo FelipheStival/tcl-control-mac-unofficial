@@ -65,11 +65,6 @@ body:has(.control) {
     background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 85%, white), var(--accent));
 }
 
-/* same button as - and +; the coloured symbol shows that the unit is on */
-.control .power[aria-pressed='true'] {
-    color: var(--accent);
-}
-
 .control .round .icon {
     width: 20px;
     height: 20px;
