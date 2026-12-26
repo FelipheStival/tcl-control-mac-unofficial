@@ -39,6 +39,7 @@ tcl-control-mac/
 │   │   ├── pages/             telas: Login, Devices, Control
 │   │   ├── components/        peças: temperatura, modo
 │   │   ├── hooks/             lógica do React
+│   │   ├── stores/            estado entre telas (Zustand)
 │   │   └── styles/            CSS
 │   └── shared/
 │       ├── constants/         valores usados pelos dois lados
