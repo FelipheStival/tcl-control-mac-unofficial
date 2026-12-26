@@ -1,11 +1,11 @@
 import { app, ipcMain, safeStorage, type Tray } from 'electron';
 import { join } from 'node:path';
 import { FILES_DIR, SESSION_FILE } from '../shared/constants/storage';
-import { registerIpc } from './ipc';
+import { registerIpc } from './ipc/ipc';
 import { AuthService } from './services/auth.service';
 import { SessionService } from './services/session.service';
-import { createTray } from './tray';
-import { PanelWindow } from './window';
+import { createTray } from './tray/tray';
+import { PanelWindow } from './window/window';
 
 // kept at module level so the icon is not garbage collected
 let tray: Tray | undefined;

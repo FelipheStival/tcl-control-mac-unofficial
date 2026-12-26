@@ -1,6 +1,6 @@
 import type { IpcMain } from 'electron';
 import { expect, test, vi } from 'vitest';
-import { registerIpc } from '../src/main/ipc';
+import { registerIpc } from '../src/main/ipc/ipc';
 import { LOGIN_CHANNEL } from '../src/shared/constants/ipc';
 import type { LoginInput } from '../src/shared/interfaces/LoginInput';
 

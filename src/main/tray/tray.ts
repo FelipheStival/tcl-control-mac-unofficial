@@ -1,6 +1,6 @@
 import { app, Menu, nativeImage, Tray } from 'electron';
 import { join } from 'node:path';
-import type { PanelWindow } from './window';
+import type { PanelWindow } from '../window/window';
 
 /**
  * Creates the menu bar icon: left click opens the panel, right click shows the menu.

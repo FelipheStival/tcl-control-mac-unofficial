@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import { panelPosition, PanelWindow } from '../src/main/window';
+import { panelPosition, PanelWindow } from '../src/main/window/window';
 
 const fake = vi.hoisted(() => {
     const state = { visible: false, listeners: {} as Record<string, () => void> };

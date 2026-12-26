@@ -16,9 +16,12 @@ tcl-control-mac/
 ├── src/
 │   ├── main/                  processo principal (segundo plano)
 │   │   ├── main.ts            liga o app
-│   │   ├── tray.ts            ícone e menu da barra de menu
-│   │   ├── window.ts          janela do painel
-│   │   ├── ipc.ts             atende os pedidos do painel
+│   │   ├── tray/
+│   │   │   └── tray.ts        ícone e menu da barra de menu
+│   │   ├── window/
+│   │   │   └── window.ts      janela do painel
+│   │   ├── ipc/
+│   │   │   └── ipc.ts         atende os pedidos do painel
 │   │   ├── jobs.ts            tarefas periódicas
 │   │   └── services/
 │   │       ├── auth.service.ts     login na TCL
