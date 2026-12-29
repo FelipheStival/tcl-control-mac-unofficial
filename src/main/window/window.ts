@@ -2,7 +2,7 @@ import { BrowserWindow, screen, type Rectangle } from 'electron';
 import { join } from 'node:path';
 
 const WIDTH = 340;
-const HEIGHT = 505;
+const HEIGHT = 574;
 const MARGIN = 8;
 const GAP = 4;
 
@@ -31,7 +31,7 @@ export class PanelWindow {
             skipTaskbar: true,
             alwaysOnTop: true,
             // the blurred, translucent background of macOS menus
-            vibrancy: 'hud',
+            vibrancy: 'menu',
             visualEffectState: 'active',
             backgroundColor: '#00000000',
             webPreferences: {

@@ -29,3 +29,9 @@ export const TV_ADD_CHANNEL = 'tv:add';
 export const DEVICES_REMOVE_CHANNEL = 'devices:remove';
 
 export const TV_REMOVE_CHANNEL = 'tv:remove';
+
+export const TV_APP_CHANNEL = 'tv:app';
+
+export const TV_POWER_CHANNEL = 'tv:power';
+
+export const TV_TEXT_CHANNEL = 'tv:text';

@@ -4,6 +4,8 @@ WORKDIR /app
 # the Electron program itself is not needed to test or compile
 ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
 COPY package.json package-lock.json ./
+# fixes applied to the libraries after they are installed
+COPY patches ./patches
 RUN npm ci
 
 FROM deps AS check

@@ -1,19 +1,22 @@
 import { createAndroidRemote } from '@kud/androidtv-remote';
 import { Bonjour } from 'bonjour-service';
 import log from 'log';
-import { TV_CLIENT_NAME, TV_DISCOVERY_MS, TV_QUERY_MS, TV_SERVICE_TYPE, TV_TIMEOUT_MS } from '../../../shared/constants/tv';
+import { TV_APPS, TV_CLIENT_NAME, TV_DISCOVERY_MS, TV_QUERY_MS, TV_SERVICE_TYPE, TV_TIMEOUT_MS } from '../../../shared/constants/tv';
 import type { Tv } from '../../../shared/interfaces/Tv';
 import type { TvCertificate } from '../../../shared/interfaces/TvCertificate';
+import type { TvApp } from '../../../shared/enums/TvApp';
 import type { TvKey } from '../../../shared/enums/TvKey';
 import { LogService } from '../log.service';
 import type { StorageService } from '../storage.service';
 
 // the only parts of the libraries used here, so tests can fake them
 interface Remote {
-    on(event: 'secret' | 'ready' | 'unpaired' | 'error', listener: (value?: unknown) => void): unknown;
+    on(event: 'secret' | 'ready' | 'unpaired' | 'error' | 'powered' | 'text_field', listener: (value?: unknown) => void): unknown;
     start(): Promise<boolean>;
     sendCode(code: string): boolean;
     sendKey(keyCode: number): void;
+    sendAppLink(link: string): void;
+    sendText(text: string): void;
     getCertificate(): TvCertificate;
     stop(): void;
 }
@@ -41,6 +44,8 @@ const UNREACHABLE = 'Não foi possível conectar à TV. Veja se ela está ligada
  */
 export class TvService {
     private remote?: Remote;
+    private powered?: boolean;
+    private fieldSelected = false;
     private pairing?: { tv: Tv; remote: Remote; started: Promise<boolean>; ready: Promise<void> };
 
     /**
@@ -232,6 +237,47 @@ export class TvService {
     }
 
     /**
+     * Opens one of the apps of the shortcuts.
+     *
+     * @param app which one
+     * @throws Error if no TV is connected or the app is not known
+     */
+    openApp(app: TvApp): void {
+        if (!this.remote) {
+            throw new Error('Conecte-se à TV primeiro');
+        }
+        // only links from the list reach the TV
+        const link = TV_APPS[app]?.link;
+        if (!link) {
+            throw new Error('App desconhecido');
+        }
+        this.remote.sendAppLink(link);
+    }
+
+    /**
+     * Types in the field selected on the TV.
+     *
+     * @param text what to type; nothing is sent if it is blank
+     * @throws Error if no TV is connected
+     */
+    sendText(text: string): void {
+        if (!this.remote) {
+            throw new Error('Conecte-se à TV primeiro');
+        }
+        if (!text.trim()) return;
+        this.remote.sendText(text.trim());
+        // never what was typed
+        log.get('tv').info(`text sent; the TV ${this.fieldSelected ? 'reported' : 'did not report'} a text field`);
+    }
+
+    /**
+     * @returns whether the TV is on, or undefined while it has not said
+     */
+    isOn(): boolean | undefined {
+        return this.powered;
+    }
+
+    /**
      * Closes the connection and gives up a pairing in progress.
      */
     disconnect(): void {
@@ -239,6 +285,8 @@ export class TvService {
         this.pairing?.remote.stop();
         this.remote = undefined;
         this.pairing = undefined;
+        this.powered = undefined;
+        this.fieldSelected = false;
     }
 
     /**
@@ -250,6 +298,9 @@ export class TvService {
         const remote = this.createRemote(tv.host, { cert, service_name: TV_CLIENT_NAME, model: TV_CLIENT_NAME });
         // an 'error' event without a listener would stop the app
         remote.on('error', (error) => log.get('tv').error(`connection: ${LogService.describe(error)}`));
+        // only for the log, to tell why a text did not show up
+        remote.on('text_field', () => (this.fieldSelected = true));
+        remote.on('powered', (on) => (this.powered = on === true));
         return { remote, ready: new Promise<void>((resolve) => remote.on('ready', () => resolve())) };
     }
 

@@ -103,6 +103,8 @@ export function Control({ device, onBack }: { device: Device; onBack: () => void
                             <TemperatureControl
                                 temperature={state.temperature}
                                 roomTemperature={state.roomTemperature}
+                                mode={state.mode}
+                                fan={state.fan}
                                 active={state.power === true}
                                 disabled={busy}
                                 onChange={(temperature) => send({ temperature })}

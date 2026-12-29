@@ -11,4 +11,5 @@ export enum TvKey {
     VolumeUp = 24,
     VolumeDown = 25,
     Mute = 164,
+    Enter = 66,
 }

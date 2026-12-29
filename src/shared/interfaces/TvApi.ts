@@ -1,4 +1,5 @@
 import type { Tv } from './Tv';
+import type { TvApp } from '../enums/TvApp';
 import type { TvKey } from '../enums/TvKey';
 import type { TvResult } from './TvResult';
 
@@ -11,4 +12,9 @@ export interface TvApi {
     open(tv: Tv): Promise<TvResult>;
     confirmCode(code: string): Promise<TvResult>;
     sendKey(key: TvKey): Promise<TvResult>;
+    openApp(app: TvApp): Promise<TvResult>;
+    // types in the field selected on the TV
+    sendText(text: string): Promise<TvResult>;
+    // undefined until the TV says it
+    powered(): Promise<boolean | undefined>;
 }

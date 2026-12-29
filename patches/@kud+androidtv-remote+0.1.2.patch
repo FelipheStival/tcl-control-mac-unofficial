@@ -1,0 +1,99 @@
+diff --git a/node_modules/@kud/androidtv-remote/dist/index.d.ts b/node_modules/@kud/androidtv-remote/dist/index.d.ts
+index ef4202d..3821ac2 100644
+--- a/node_modules/@kud/androidtv-remote/dist/index.d.ts
++++ b/node_modules/@kud/androidtv-remote/dist/index.d.ts
+@@ -33,6 +33,7 @@ interface AndroidRemoteEvents {
+     powered: [boolean];
+     volume: [VolumeState];
+     current_app: [string];
++    text_field: [];
+     unpaired: [];
+     error: [Error];
+ }
+diff --git a/node_modules/@kud/androidtv-remote/dist/index.js b/node_modules/@kud/androidtv-remote/dist/index.js
+index b5042f8..e091346 100644
+--- a/node_modules/@kud/androidtv-remote/dist/index.js
++++ b/node_modules/@kud/androidtv-remote/dist/index.js
+@@ -306,6 +306,15 @@ var parse2 = (buffer) => RemoteMessage.decodeDelimited(buffer);
+ 
+ // src/remote/remote-manager.ts
+ var wait2 = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
++// bytes taken by the first message of the buffer, or 0 while it is incomplete
++var frameSize = (buffer) => {
++  let length = 0;
++  for (let i = 0; i < buffer.length && i < 4; i++) {
++    length += (buffer[i] & 127) * 128 ** i;
++    if (buffer[i] < 128) return buffer.length >= i + 1 + length ? i + 1 + length : 0;
++  }
++  return 0;
++};
+ var createRemoteManager = (host, port, certs) => {
+   const emitter = new EventEmitter2();
+   let client;
+@@ -313,6 +322,16 @@ var createRemoteManager = (host, port, certs) => {
+   let error = null;
+   let imeCounter = 0;
+   let fieldCounter = 0;
++  // the counters of the selected field come from the key inject and the show request;
++  // the TV silently ignores an edit that carries other values
++  let knowsImeCounter = false;
++  let knowsFieldCounter = false;
++  const useFieldCounter = (value) => {
++    if (!value) return;
++    fieldCounter = value;
++    knowsFieldCounter = true;
++    emitter.emit("text_field");
++  };
+   let stopped = false;
+   const start = () => new Promise((resolve, reject) => {
+     const options = {
+@@ -339,8 +358,11 @@ var createRemoteManager = (host, port, certs) => {
+     });
+     client.on("data", (data) => {
+       chunks = Buffer.concat([chunks, Buffer.from(data)]);
+-      if (chunks.length > 0 && chunks.readInt8(0) === chunks.length - 1) {
+-        const message = parse2(chunks);
++      // each message comes after its length; several may arrive together, or one in pieces
++      let size;
++      while ((size = frameSize(chunks)) > 0) {
++        const message = parse2(chunks.subarray(0, size));
++        chunks = chunks.subarray(size);
+         if (!message.remotePingRequest) {
+           log.debug(host + " Receive : " + JSON.stringify(message.toJSON()));
+         }
+@@ -358,11 +380,17 @@ var createRemoteManager = (host, port, certs) => {
+             "current_app",
+             message.remoteImeKeyInject.appInfo.appPackage
+           );
++          if (message.remoteImeKeyInject.appInfo.counter) {
++            imeCounter = message.remoteImeKeyInject.appInfo.counter;
++            knowsImeCounter = true;
++          }
++          useFieldCounter(message.remoteImeKeyInject.textFieldStatus?.counterField);
+         } else if (message.remoteImeBatchEdit) {
+-          imeCounter = message.remoteImeBatchEdit.imeCounter;
+-          fieldCounter = message.remoteImeBatchEdit.fieldCounter;
++          if (!knowsImeCounter) imeCounter = message.remoteImeBatchEdit.imeCounter;
++          if (!knowsFieldCounter) fieldCounter = message.remoteImeBatchEdit.fieldCounter;
+         } else if (message.remoteImeShowRequest) {
+           log.debug("Receive IME SHOW REQUEST");
++          useFieldCounter(message.remoteImeShowRequest.remoteTextFieldStatus?.counterField);
+         } else if (message.remoteVoiceBegin) {
+         } else if (message.remoteVoicePayload) {
+         } else if (message.remoteVoiceEnd) {
+@@ -383,7 +411,6 @@ var createRemoteManager = (host, port, certs) => {
+         } else {
+           log.debug("What else ?");
+         }
+-        chunks = Buffer.from([]);
+       }
+     });
+     client.on("close", async (hasError) => {
+@@ -480,6 +507,7 @@ var createAndroidRemote = (host, options = {}) => {
+     remoteManager.on("powered", (powered) => emitter.emit("powered", powered));
+     remoteManager.on("volume", (volume) => emitter.emit("volume", volume));
+     remoteManager.on("current_app", (app) => emitter.emit("current_app", app));
++    remoteManager.on("text_field", () => emitter.emit("text_field"));
+     remoteManager.on("ready", () => emitter.emit("ready"));
+     remoteManager.on("unpaired", () => emitter.emit("unpaired"));
+     remoteManager.on("error", (error) => emitter.emit("error", error));

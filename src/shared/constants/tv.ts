@@ -11,3 +11,14 @@ export const TV_TIMEOUT_MS = 10_000;
 
 /** Name the TV shows while pairing. */
 export const TV_CLIENT_NAME = 'TCL Control Mac';
+
+/** Position is the value of TvApp; the link is what makes the TV open the app. */
+export const TV_APPS = [
+    { name: 'YouTube', link: 'https://www.youtube.com' },
+    { name: 'Netflix', link: 'netflix://' },
+    { name: 'Prime', link: 'https://app.primevideo.com' },
+    { name: 'Disney+', link: 'https://www.disneyplus.com' },
+];
+
+/** How often the remote screen asks whether the TV is on. */
+export const TV_POWER_MS = 1_000;

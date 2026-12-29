@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 
 /**
  * Keeps a chosen value on screen and sends it only after it stops changing.
- * Returns the value to show, a setter, and a way to pause while it is held.
+ * Returns the value to show and a setter.
  */
 export function useDebouncedSend(value: number, send: (value: number) => Promise<void>, delay: number) {
     const [pending, setPending] = useState<number>();
-    const [held, setHeld] = useState(false);
     // chosen but not sent yet, and the latest props, for the timer and for unmounting
     const unsent = useRef<number>(undefined);
     const latest = useRef({ value, send });
@@ -22,10 +21,10 @@ export function useDebouncedSend(value: number, send: (value: number) => Promise
     };
 
     useEffect(() => {
-        if (pending === undefined || held) return;
+        if (pending === undefined) return;
         const timer = setTimeout(flush, delay);
         return () => clearTimeout(timer);
-    }, [pending, held, delay]);
+    }, [pending, delay]);
 
     // leaving the screen must not lose the choice
     useEffect(() => () => void flush(), []);
@@ -35,5 +34,5 @@ export function useDebouncedSend(value: number, send: (value: number) => Promise
         setPending(next);
     };
 
-    return [pending ?? value, choose, setHeld] as const;
+    return [pending ?? value, choose] as const;
 }

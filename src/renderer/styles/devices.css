@@ -3,11 +3,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 14px;
+    margin-bottom: var(--space-medium);
 }
 
 .devices h1 {
-    margin: 0 0 0 4px;
+    margin: 0 0 0 var(--space-xsmall);
     font-size: 19px;
     font-weight: 800;
 }
@@ -15,7 +15,7 @@
 .devices ul {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-small);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -23,7 +23,7 @@
 
 .screen.devices button.device {
     justify-content: flex-start;
-    gap: 12px;
+    gap: var(--space-small);
     width: 100%;
     padding: 12px 14px;
     border-radius: 18px;
@@ -50,7 +50,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-xsmall);
     overflow: hidden;
 }
 
@@ -81,13 +81,13 @@
 
 .devices .actions {
     display: flex;
-    gap: 8px;
+    gap: var(--space-small);
 }
 
 /* the button under a list; inside the empty state it is styled like the others there */
 .screen.devices > .again {
     width: 100%;
-    margin-top: 12px;
+    margin-top: var(--space-small);
     padding: 10px;
     border-radius: 999px;
 }

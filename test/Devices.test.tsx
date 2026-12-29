@@ -25,7 +25,7 @@ function monta(...results: DeviceListResult[]) {
     const listDevices = vi.fn<() => Promise<DeviceListResult>>();
     for (const result of results) listDevices.mockResolvedValueOnce(result);
     window.ac = { login: vi.fn(), listDevices, searchDevices: vi.fn(), addDevice: vi.fn(), removeDevice: vi.fn(), hasSession: vi.fn(), logout: vi.fn(), readDevice, sendDevice: vi.fn() };
-    window.tv = { saved: vi.fn(async () => saved), add: vi.fn(), remove: vi.fn(), discover: vi.fn(async () => []), open: vi.fn(), confirmCode: vi.fn(), sendKey: vi.fn() };
+    window.tv = { saved: vi.fn(async () => saved), add: vi.fn(), remove: vi.fn(), discover: vi.fn(async () => []), open: vi.fn(), confirmCode: vi.fn(), sendKey: vi.fn(), openApp: vi.fn(), sendText: vi.fn(), powered: vi.fn() };
     const onLogout = vi.fn();
     const onAdd = vi.fn();
     render(<Devices onLogout={onLogout} onAdd={onAdd} />);

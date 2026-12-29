@@ -1,8 +1,9 @@
 import type { IpcMain } from 'electron';
 import log from 'log';
 import { loggedHandle } from './logged.ipc';
-import { TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL, TV_ADD_CHANNEL, TV_REMOVE_CHANNEL } from '../../shared/constants/ipc';
+import { TV_CONFIRM_CHANNEL, TV_DISCOVER_CHANNEL, TV_KEY_CHANNEL, TV_OPEN_CHANNEL, TV_SAVED_CHANNEL, TV_ADD_CHANNEL, TV_REMOVE_CHANNEL, TV_APP_CHANNEL, TV_POWER_CHANNEL, TV_TEXT_CHANNEL } from '../../shared/constants/ipc';
 import type { Tv } from '../../shared/interfaces/Tv';
+import type { TvApp } from '../../shared/enums/TvApp';
 import type { TvKey } from '../../shared/enums/TvKey';
 import type { TvResult } from '../../shared/interfaces/TvResult';
 import type { TvService } from '../services/device/tv.service';
@@ -15,7 +16,7 @@ import type { TvService } from '../services/device/tv.service';
  */
 export function registerTvIpc(
     ipcMain: Pick<IpcMain, 'handle'>,
-    tvs: Pick<TvService, 'savedTvs' | 'addTv' | 'removeTv' | 'discoverLocalTvs' | 'open' | 'confirmCode' | 'sendKey'>,
+    tvs: Pick<TvService, 'savedTvs' | 'addTv' | 'removeTv' | 'discoverLocalTvs' | 'open' | 'confirmCode' | 'sendKey' | 'openApp' | 'isOn' | 'sendText'>,
 ): void {
     async function result(action: () => unknown): Promise<TvResult> {
         try {
@@ -50,4 +51,10 @@ export function registerTvIpc(
     ipcMain.handle(TV_CONFIRM_CHANNEL, (_event, code: string) => result(() => tvs.confirmCode(code)));
 
     ipcMain.handle(TV_KEY_CHANNEL, (_event, key: TvKey) => result(() => tvs.sendKey(key)));
+
+    ipcMain.handle(TV_APP_CHANNEL, (_event, app: TvApp) => result(() => tvs.openApp(app)));
+
+    ipcMain.handle(TV_TEXT_CHANNEL, (_event, text: string) => result(() => tvs.sendText(text)));
+
+    handle(TV_POWER_CHANNEL, async () => tvs.isOn());
 }

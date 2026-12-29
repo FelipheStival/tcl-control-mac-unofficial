@@ -23,7 +23,7 @@ beforeEach(() => {
         readDevice: vi.fn(async () => expired),
         sendDevice: vi.fn(),
     };
-    window.tv = { saved: vi.fn(), add: vi.fn(), remove: vi.fn(), discover: vi.fn(async () => []), open: vi.fn(), confirmCode: vi.fn(), sendKey: vi.fn() };
+    window.tv = { saved: vi.fn(), add: vi.fn(), remove: vi.fn(), discover: vi.fn(async () => []), open: vi.fn(), confirmCode: vi.fn(), sendKey: vi.fn(), openApp: vi.fn(), sendText: vi.fn(), powered: vi.fn() };
     useAuthStore.setState({ connected: true });
     useDeviceStore.setState({ selected: device, devices: [device] });
 });

@@ -216,22 +216,13 @@ test('sair da tela antes do prazo envia o que foi escolhido', async () => {
     expect(sendDevice.mock.calls).toEqual([['1', { temperature: 24 }]]);
 });
 
-test('não envia enquanto o anel está sendo arrastado', async () => {
+test('o visor acompanha a temperatura escolhida antes do envio', async () => {
     const { sendDevice, press } = await open();
-    const dial = screen.getByRole('slider', { name: 'Temperatura' });
-    dial.setPointerCapture = () => {};
-    dial.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 200 }) as DOMRect;
-    // jsdom has no PointerEvent; this is the top of the ring, 24 degrees
-    const pointer = (type: string) => fireEvent(dial, new MouseEvent(type, { bubbles: true, clientX: 100, clientY: 20 }));
 
     press('Aumentar temperatura');
-    pointer('pointerdown');
-    await advance(3000);
-    expect(sendDevice).not.toHaveBeenCalled();
-    pointer('pointerup');
-    await advance(800);
 
-    expect(sendDevice.mock.calls).toEqual([['1', { temperature: 24 }]]);
+    expect(document.querySelector('.air-conditioner .display')!.textContent).toBe('24');
+    expect(sendDevice).not.toHaveBeenCalled();
 });
 
 test('mostra o nome do aparelho no topo', () => {

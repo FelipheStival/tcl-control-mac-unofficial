@@ -24,7 +24,7 @@ body:has(.screen) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--space-xsmall);
     margin: 0;
     font: inherit;
     color: inherit;
@@ -89,18 +89,18 @@ body:has(.screen) {
 }
 
 .dialog h2 {
-    margin: 0 0 6px;
+    margin: 0 0 var(--space-xsmall);
     font-size: 15px;
 }
 
 .dialog p {
-    margin: 0 0 16px;
+    margin: 0 0 var(--space-medium);
     color: var(--muted);
 }
 
 .dialog .actions {
     display: flex;
-    gap: 8px;
+    gap: var(--space-small);
 }
 
 .screen .dialog button {
@@ -132,7 +132,7 @@ body:has(.screen) {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
+    gap: var(--space-medium);
     padding: 0 24px;
     text-align: center;
     color: var(--muted);
@@ -156,4 +156,52 @@ body:has(.screen) {
     color: light-dark(var(--color-textLight), white);
     padding: 9px 18px;
     border-radius: 999px;
+}
+
+/* a titled row of options, on the air conditioner and on the TV */
+.screen .options {
+    display: flex;
+    gap: var(--space-xsmall);
+    padding: 5px;
+}
+
+.screen .options button {
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-xsmall);
+    padding: 8px 0;
+    border-radius: 13px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    font-size: 11.5px;
+    color: var(--muted);
+}
+
+.screen .section p {
+    margin: 0 0 var(--space-small) var(--space-xsmall);
+    font-weight: 600;
+    text-align: left;
+}
+
+/* a single row that scrolls sideways */
+.screen .scroller {
+    display: flex;
+    width: 100%;
+    gap: var(--space-xsmall);
+    overflow-x: auto;
+    cursor: grab;
+    user-select: none;
+}
+
+.screen .scroller:active {
+    cursor: grabbing;
+}
+
+.screen .scroller::-webkit-scrollbar {
+    display: none;
+}
+
+.screen .options .scroller button {
+    flex: 0 0 62px;
 }

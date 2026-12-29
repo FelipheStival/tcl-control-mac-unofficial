@@ -2,10 +2,10 @@ import type { OptionButtonProps } from '../interfaces/OptionButtonProps';
 import { Button } from './Button';
 import { Icon } from './Icon';
 
-export function OptionButton({ icon, label, selected, disabled, onClick }: OptionButtonProps) {
+export function OptionButton({ icon, label, name, selected, disabled, onClick }: OptionButtonProps) {
     return (
-        <Button disabled={disabled} aria-pressed={selected} onClick={onClick}>
-            <Icon name={icon} />
+        <Button aria-label={name} title={name} disabled={disabled} aria-pressed={selected} onClick={onClick}>
+            {typeof icon === 'string' ? <Icon name={icon} /> : icon}
             {label}
         </Button>
     );

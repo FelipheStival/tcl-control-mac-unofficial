@@ -1,3 +1,4 @@
+import { TvApp } from '../src/shared/enums/TvApp';
 import { TvKey } from '../src/shared/enums/TvKey';
 import { EventEmitter } from 'node:events';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -12,6 +13,8 @@ const certificate = { key: 'CHAVE', cert: 'CERT' };
 // behaves like the library: asks for the code when there is no certificate
 class FakeRemote extends EventEmitter {
     sendKey = vi.fn();
+    sendAppLink = vi.fn();
+    sendText = vi.fn();
     stop = vi.fn();
     getCertificate = () => certificate;
     private finish!: (ok: boolean) => void;
@@ -217,4 +220,40 @@ test('abrir conecta uma TV pareada, ou pede o código de uma nova', async () => 
 
     expect(createRemote.mock.calls[0]![1].cert).toEqual(certificate);
     expect(createRemote.mock.calls[1]![1].cert).toBeUndefined();
+});
+
+test('sabe se a TV está ligada pelo aviso dela, e esquece ao desconectar', async () => {
+    const { service, remotes } = monta({ saved: { [tv.id]: certificate } });
+    await service.connect(tv);
+    expect(service.isOn()).toBeUndefined();
+
+    remotes[0]!.emit('powered', false);
+    expect(service.isOn()).toBe(false);
+    remotes[0]!.emit('powered', true);
+    expect(service.isOn()).toBe(true);
+
+    service.disconnect();
+    expect(service.isOn()).toBeUndefined();
+});
+
+test('abre um app pelo link dele, só os que conhece', async () => {
+    const { service, remotes } = monta({ saved: { [tv.id]: certificate } });
+    expect(() => service.openApp(TvApp.Netflix)).toThrow('Conecte-se à TV primeiro');
+    await service.connect(tv);
+
+    service.openApp(TvApp.Netflix);
+    expect(remotes[0]!.sendAppLink).toHaveBeenCalledWith('netflix://');
+
+    expect(() => service.openApp(99 as TvApp)).toThrow('App desconhecido');
+});
+
+test('digita o texto na TV, sem os espaços das pontas e nunca vazio', async () => {
+    const { service, remotes } = monta({ saved: { [tv.id]: certificate } });
+    expect(() => service.sendText('oi')).toThrow('Conecte-se à TV primeiro');
+    await service.connect(tv);
+
+    service.sendText('  dark  ');
+    service.sendText('   ');
+
+    expect(remotes[0]!.sendText.mock.calls).toEqual([['dark']]);
 });

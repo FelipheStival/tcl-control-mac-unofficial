@@ -24,13 +24,13 @@ main {
 form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--space-medium);
 }
 
 label {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-xsmall);
 }
 
 input,
