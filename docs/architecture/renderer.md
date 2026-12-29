@@ -17,7 +17,7 @@ As dependências descem: um componente não importa uma tela.
 src/renderer/
 ├── main.tsx, App.tsx
 ├── pages/          Login, Devices, AddDevice, Control, TvRemote
-├── components/     botões, cartões, termostato, direcional...
+├── components/     botões, cartões, ar-condicionado, direcional...
 ├── hooks/          atualização automática, envio com espera
 ├── stores/         conta, aparelho e TV (Zustand)
 ├── interfaces/     tipos usados só pelo painel

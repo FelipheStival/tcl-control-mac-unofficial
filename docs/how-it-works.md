@@ -71,7 +71,7 @@ A TV não passa pela nuvem: o app fala com ela **pela rede local**, pelo mesmo p
 
 1. **Busca:** procura na rede o serviço `_androidtvremote2._tcp` (mDNS).
 2. **Pareamento** (porta 6467): o app gera um certificado, a TV mostra um código de 6 caracteres e você digita no Mac.
-3. **Comandos** (porta 6466): conexão TLS com o certificado já pareado. Cada botão envia o código de tecla do Android.
+3. **Comandos** (porta 6466): conexão TLS com o certificado já pareado. Cada botão envia o código de tecla do Android; os atalhos de apps enviam um link que a TV abre. A TV também avisa quando liga ou desliga. Para digitar, o texto volta com os contadores do campo selecionado na TV. A biblioteca lia os contadores errados e não lia mensagens com mais de 127 bytes; `patches/` corrige as duas coisas na instalação.
 
 O certificado fica gravado criptografado. O código não é pedido de novo.
 

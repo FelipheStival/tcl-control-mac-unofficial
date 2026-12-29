@@ -8,7 +8,7 @@ Controle o ar-condicionado TCL e a Google TV pela barra de menu do Mac.
 
 | Login | Aparelhos | Ar-condicionado |
 |---|---|---|
-| <img src="docs/screenshots/login.png" width="260" alt="Tela de login com e-mail e senha"> | <img src="docs/screenshots/aparelhos.png" width="260" alt="Lista com dois ares-condicionados e uma TV"> | <img src="docs/screenshots/ar-condicionado.png" width="260" alt="Termostato, modos e ventilação"> |
+| <img src="docs/screenshots/login.png" width="260" alt="Tela de login com e-mail e senha"> | <img src="docs/screenshots/aparelhos.png" width="260" alt="Lista com dois ares-condicionados e uma TV"> | <img src="docs/screenshots/ar-condicionado.png" width="260" alt="Ar-condicionado, modos e ventilação"> |
 
 | Adicionar | Controle da TV | Tema claro |
 |---|---|---|
@@ -19,7 +19,7 @@ Controle o ar-condicionado TCL e a Google TV pela barra de menu do Mac.
 ## O que faz
 
 - **Ar-condicionado**, de qualquer lugar: liga, temperatura, modo e ventilação.
-- **Google TV** no mesmo Wi-Fi: ligar, direcional, voltar, início e volume. Na primeira busca, o Mac pede acesso à **rede local**; sem ele a TV não é encontrada.
+- **Google TV** no mesmo Wi-Fi: ligar, mousepad, direcional, voltar, início, volume e atalhos de apps. Na primeira busca, o Mac pede acesso à **rede local**; sem ele a TV não é encontrada.
 
 ## Como instalar
 
@@ -65,7 +65,7 @@ Roda os testes, confere os tipos e compila. O Docker **não abre o app**: o cont
 
 ## Créditos
 
-Protocolo da TCL a partir do [ha-tcl-home-unofficial-integration](https://github.com/nemesa/ha-tcl-home-unofficial-integration). TCL e Google TV são marcas de seus donos.
+Protocolo da TCL a partir do [ha-tcl-home-unofficial-integration](https://github.com/nemesa/ha-tcl-home-unofficial-integration). TCL, Google TV, YouTube, Netflix, Prime Video e Disney+ são marcas de seus donos. Logos do YouTube, Netflix e Prime Video do [Simple Icons](https://simpleicons.org); o do Disney+ do Wikimedia Commons.
 
 ## Licença
 
